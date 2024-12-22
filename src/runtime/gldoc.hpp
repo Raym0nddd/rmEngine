@@ -1,3 +1,4 @@
+// 一个用于查看OpenGL函数的doc头文件，from https://github.com/DaveH355/opengl-doc-wrapper
 #pragma once
 
 #if __has_include(<glad/gl.h>)
