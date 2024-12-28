@@ -3,13 +3,13 @@
 add_rules("mode.debug", "mode.release")
 
 -- 添加远程依赖包
-add_requires("glfw", "glad", "glm", "imgui", "spdlog")
+add_requires("glfw", "glad", "glm", "imgui", "spdlog", "assimp")
 
 target("rmEngine")
--- 暂时先编译为可执行文件，后续会改为静态库给到Editor
+-- FIXME: 暂时先编译为可执行文件，后续会改为静态库给到Editor
     set_kind("binary")
 
-    add_includedirs("$(scriptdir)")
+    add_includedirs("$(projectdir)/src/runtime", {public = true})
 
     add_headerfiles("**.hpp")
 

@@ -1,8 +1,9 @@
-#include "glad/glad.h"
-#include "GLFW/glfw3.h"
-#include "gldoc.hpp"
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
 
 #include <iostream>
+#include "gldoc.hpp"
+#include "core/base/marco.hpp"
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
@@ -135,4 +136,5 @@ void processInput(GLFWwindow *window)
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
     glViewport(0, 0, width, height);
+    LOG_INFO_CORE("width: {0}, height: {1}", width, height);
 }
