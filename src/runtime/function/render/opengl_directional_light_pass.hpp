@@ -13,9 +13,6 @@ namespace RMEngine
         void init();
         void draw();
         void clear();
-
-        RMOpenglShader m_shader_programe;
-
     private:
     };
 } // namespcae RMEngine

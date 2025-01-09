@@ -1,6 +1,7 @@
 #pragma once
 
 #include "render_camera.hpp"
+#include "opengl_lighting_pass.hpp"
 
 namespace RMEngine
 {
@@ -10,8 +11,14 @@ namespace RMEngine
         RMOpenglManager();
         ~RMOpenglManager();
 
+        // 清理framebuffer
+        void clear();
+
     private:
         RMOpenglCamera m_camera;
+
+        int init();
+
         
     };
 } // namespace RMEngine
