@@ -11,8 +11,14 @@ namespace RMEngine
         RMOpenglManager();
         ~RMOpenglManager();
 
+        // 清理framebuffer
+        void clear();
+
     private:
         RMOpenglCamera m_camera;
+
+        int init();
+
         
     };
 } // namespace RMEngine
