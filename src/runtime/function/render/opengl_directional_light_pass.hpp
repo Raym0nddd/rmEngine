@@ -1,6 +1,7 @@
 #pragma once
 
 #include "opengl_shader.hpp"
+#include "opengl_mesh.hpp"
 
 namespace RMEngine
 {
@@ -14,8 +15,10 @@ namespace RMEngine
         void draw();
         void clear();
 
-        RMOpenglShader m_shader_programe;
-
     private:
+        RMOpenglShader m_shader_programe;
+        
+
+
     };
 } // namespcae RMEngine
