@@ -3,7 +3,7 @@
 add_rules("mode.debug", "mode.release")
 
 -- 添加远程依赖包
-add_requires("glfw", "glad", "glm", "imgui", "spdlog", "assimp")
+add_requires("glfw", "glad", "glm", "imgui", "spdlog", "assimp", "stb")
 
 target("rmEngine")
 -- FIXME: 暂时先编译为可执行文件，后续会改为静态库给到Editor
@@ -15,7 +15,7 @@ target("rmEngine")
 
     add_files("**.cpp")
     
-    add_packages("glfw", "glad", "glm", "imgui", "spdlog")
+    add_packages("glfw", "glad", "glm", "imgui", "spdlog", "stb")
 
 --
 -- If you want to known more usage about xmake, please see https://xmake.io

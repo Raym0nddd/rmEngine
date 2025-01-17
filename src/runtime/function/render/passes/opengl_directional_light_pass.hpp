@@ -1,7 +1,7 @@
 #pragma once
 
-#include "opengl_shader.hpp"
-#include "opengl_mesh.hpp"
+#include "../opengl_shader.hpp"
+#include "../opengl_mesh.hpp"
 
 namespace RMEngine
 {
