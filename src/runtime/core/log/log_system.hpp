@@ -12,11 +12,11 @@ namespace RMEngine
     public:
         enum class LogLevel
         {
-            fatal,
-            error,
-            warn,
-            info,
-            debug
+            Fatal,
+            Error,
+            Warn,
+            Info,
+            Debug
         };
 
         LogSystem();
@@ -27,16 +27,16 @@ namespace RMEngine
         {
             switch (level)
             {
-            case LogLevel::error:
+            case LogLevel::Error:
                 m_Core_logger->error(std::forward<ARGS>(args)...);
                 break;
-            case LogLevel::warn:
+            case LogLevel::Warn:
                 m_Core_logger->warn(std::forward<ARGS>(args)...);
                 break;
-            case LogLevel::info:
+            case LogLevel::Info:
                 m_Core_logger->info(std::forward<ARGS>(args)...);
                 break;
-            case LogLevel::debug:
+            case LogLevel::Debug:
                 m_Core_logger->debug(std::forward<ARGS>(args)...);
                 break;
             }
@@ -47,16 +47,16 @@ namespace RMEngine
         {
             switch (level)
             {
-            case LogLevel::error:
+            case LogLevel::Error:
                 m_Client_logger->error(std::forward<ARGS>(args)...);
                 break;
-            case LogLevel::warn:
+            case LogLevel::Warn:
                 m_Client_logger->warn(std::forward<ARGS>(args)...);
                 break;
-            case LogLevel::info:
+            case LogLevel::Info:
                 m_Client_logger->info(std::forward<ARGS>(args)...);
                 break;
-            case LogLevel::debug:
+            case LogLevel::Debug:
                 m_Client_logger->debug(std::forward<ARGS>(args)...);
                 break;
             }

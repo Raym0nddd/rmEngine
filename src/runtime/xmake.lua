@@ -3,7 +3,7 @@
 add_rules("mode.debug", "mode.release")
 
 -- 添加远程依赖包
-add_requires("glfw", "glad", "glm", "imgui", "spdlog", "assimp", "stb")
+add_requires("glfw", "glad", "glm", "imgui", "spdlog", "assimp", "stb", "rttr", "cereal", "entt")
 
 target("rmEngine")
 -- FIXME: 暂时先编译为可执行文件，后续会改为静态库给到Editor

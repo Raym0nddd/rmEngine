@@ -12,6 +12,9 @@ includes("src")
 -- 增加本地第三方库
 includes("include")
 
+-- 添加测试工程
+includes("test")
+
 -- 启动插件的自动更新
 add_rules("plugin.compile_commands.autoupdate", {outputdir = ".vscode"})
 

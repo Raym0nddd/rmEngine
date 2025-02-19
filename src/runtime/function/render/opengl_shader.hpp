@@ -11,7 +11,7 @@
 
 namespace RMEngine
 {
-    class RMOpenglShader
+    class OpenglShaderPrograme
     {
     public:
         static constexpr const char *CHECK_TYPE_VERTEX = "VERTEX";
@@ -20,8 +20,8 @@ namespace RMEngine
         static constexpr const char *CHECK_TYPE_PROGRAME = "PROGRAME";
 
         unsigned int m_programeId;
-        RMOpenglShader() = default;
-        ~RMOpenglShader() = default;
+        OpenglShaderPrograme() = default;
+        ~OpenglShaderPrograme() = default;
 
         void init(const char *vertexPath, const char *fragmentPath, const char *geometryPath = nullptr)
         {

@@ -6,7 +6,7 @@
 
 namespace RMEngine
 {
-    void RMOpenglManager::init()
+    void OpenglManager::init()
     {
         // 加载OpenGL函数
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
@@ -20,7 +20,7 @@ namespace RMEngine
         // m_lighting_pass.init("default.vs", "default.fs");
     }
 
-    void RMOpenglManager::tick(float deltaTime)
+    void OpenglManager::tick(float deltaTime)
     {
         // 清理缓冲
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
@@ -29,13 +29,13 @@ namespace RMEngine
         m_lighting_pass.draw();
     }
 
-    void RMOpenglManager::viewPortResize(int width, int height)
+    void OpenglManager::viewPortResize(int width, int height)
     {
         // 窗口大小改变后对绘画布进行同步
         glViewport(0, 0, width, height);
     }
 
-    void RMOpenglManager::clear()
+    void OpenglManager::clear()
     {
     }
 

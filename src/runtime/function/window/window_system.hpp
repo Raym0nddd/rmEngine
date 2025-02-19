@@ -33,6 +33,7 @@ namespace RMEngine
         std::array<int, 2> getWindowSize() const;
 
         // 回调队列的函数接口定义（目前先定义一些常用的，后面有需要再这里添加）
+        // TODO：改成使用using
         typedef std::function<void(int, int)> onResizeCallback;
         typedef std::function<void(int, int, int, int)> onKeyCallback;
         typedef std::function<void(int, int, int)> onMouseButtonCallback;

@@ -29,7 +29,7 @@ namespace RMEngine
         void tick(float deltaTime);
 
         // opengl的绘制资源，后续放在resouce单例统一管理
-        Light test_light;
+        PointLight test_light;
         RMOpenglCamera m_render_camera;
         std::vector<Mesh> m_draw_mesh;
 
@@ -43,7 +43,7 @@ namespace RMEngine
         void registerInputCallbacks(WindowSystem&);
 
     private:
-        RMOpenglManager m_opengl_manager;
+        OpenglManager m_opengl_manager;
 
         // 临时用于2D texture加载的工具函数，后续放到resouce单例中
         unsigned int loadTexture(char const *path)

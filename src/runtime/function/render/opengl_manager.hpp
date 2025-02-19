@@ -7,11 +7,11 @@
 
 namespace RMEngine
 {
-    class RMOpenglManager
+    class OpenglManager
     {
     public:
-        RMOpenglManager() = default;
-        ~RMOpenglManager() = default;
+        OpenglManager() = default;
+        ~OpenglManager() = default;
 
         void syncScene();
 
@@ -24,6 +24,6 @@ namespace RMEngine
         void clear();
 
     private:
-        RMOpenglLightingPass m_lighting_pass;
+        OpenglLightingPass m_lighting_pass;
     };
 } // namespace RMEngine

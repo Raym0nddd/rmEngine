@@ -8,7 +8,7 @@
 
 namespace RMEngine
 {
-    void RMOpenglLightingPass::init(std::string vertexShaderName, std::string fragmentShaderName)
+    void OpenglLightingPass::init(std::string vertexShaderName, std::string fragmentShaderName)
     {
         LOG_INFO_CORE("Init RMOpenglLightingPass");
         // 创建默认的blinn-phone Shader
@@ -18,7 +18,7 @@ namespace RMEngine
         m_current_shader.init(vertex_path.c_str(), fragment_path.c_str());
     }
 
-    void RMOpenglLightingPass::draw()
+    void OpenglLightingPass::draw()
     {
         // 开启深度测试
         glEnable(GL_DEPTH_TEST);
@@ -39,7 +39,7 @@ namespace RMEngine
         }
     }
 
-    void RMOpenglLightingPass::clear()
+    void OpenglLightingPass::clear()
     {
     }
 } // namespace RMEngine

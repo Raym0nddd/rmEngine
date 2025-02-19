@@ -4,17 +4,17 @@
 
 namespace RMEngine
 {
-    class RMOpenglLightingPass
+    class OpenglLightingPass
     {
     public:
-        RMOpenglLightingPass() = default;
-        ~RMOpenglLightingPass() = default;
+        OpenglLightingPass() = default;
+        ~OpenglLightingPass() = default;
         
         void init(std::string vertexShaderName="blinn_phone.vs", std::string fragmentShaderName="blinn_phone.fs");
         void draw();
         void clear();
 
     private:
-        RMOpenglShader m_current_shader;
+        OpenglShaderPrograme m_current_shader;
     };
 } // namespcae RMEngine
