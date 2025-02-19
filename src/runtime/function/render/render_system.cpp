@@ -44,6 +44,7 @@ namespace RMEngine
         else
         {
             m_render_camera.setMode(RMOpenglCamera::CameraMode::EditorIdle);
+            m_render_camera.clearState();
             WindowSystem::getInstance().setFocusMode(false);
         }
     }
@@ -105,6 +106,7 @@ namespace RMEngine
 
     void RenderSystem::testRotateCameraCallback(double xpos, double ypos)
     {
+        // FIXME:这里的firstMouse需要在每次Focusmode转换的时候进行refresh
         static bool firstMouse = true;
         static float lastX = 0.0f;
         static float lastY = 0.0f;

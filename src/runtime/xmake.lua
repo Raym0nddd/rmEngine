@@ -15,7 +15,7 @@ target("rmEngine")
 
     add_files("**.cpp")
     
-    add_packages("glfw", "glad", "glm", "imgui", "spdlog", "stb")
+    add_packages("glfw", "glad", "glm", "imgui", "spdlog", "stb", "assimp")
 
 --
 -- If you want to known more usage about xmake, please see https://xmake.io

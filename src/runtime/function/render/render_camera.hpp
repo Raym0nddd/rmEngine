@@ -148,6 +148,13 @@ namespace RMEngine
                 return;
             m_current_state[index] = status;
         }
+        void clearState()
+        {
+            for (int i = 0; i < MOVEMENT_COUNT; i++)
+            {
+                m_current_state[i] = false;
+            }
+        }
         void processMouseMovement(float offsetX, float offsetY)
         {
             if (m_current_mode != CameraMode::EditorFocus)

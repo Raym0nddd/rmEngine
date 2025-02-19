@@ -20,36 +20,6 @@ int main()
     static float lastTime = 0.0f;
     static float deltaTime = 0.0f;
 
-    // // 初始化GLFW
-    // if (!glfwInit())
-    // {
-    //     return -1;
-    // }
-    // glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    // glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    // glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
-    // // 创建窗口
-    // GLFWwindow *window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Test Render Pipeline", nullptr, nullptr);
-    // if (!window)
-    // {
-    //     glfwTerminate();
-    //     return -1;
-    // }
-    // glfwMakeContextCurrent(window);
-    // // 加载OpenGL函数指针
-    // if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
-    // {
-    //     std::cerr << "Failed to initialize GLAD" << std::endl;
-    //     return -1;
-    // }
-    // glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
-    // glfwSetKeyCallback(window, RenderSystem::testMoveCameraCallback);
-    // glfwSetCursorPosCallback(window, RenderSystem::testRotateCameraCallback);
-    // glfwSetScrollCallback(window, RenderSystem::testZoomCameraCallback);
-    // // 设置鼠标模式
-    // glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
     // 初始化WindowSystem
     WindowSystemInitInfo initInfo =
         {
@@ -58,13 +28,13 @@ int main()
             "Test Window System", // window title
             false                 // fullscreen
         };
-    RMEngine::WindowSystem::getInstance().init(initInfo);
+    WindowSystem::getInstance().init(initInfo);
     // 初始化RenderSystem
-    RMEngine::RenderSystem::getInstance().init();
+    RenderSystem::getInstance().init();
 
     // 注册Input事件
-    auto &renderSystem = RMEngine::RenderSystem::getInstance();
-    auto &windowSystem = RMEngine::WindowSystem::getInstance();
+    auto &renderSystem = RenderSystem::getInstance();
+    auto &windowSystem = WindowSystem::getInstance();
     renderSystem.registerInputCallbacks(windowSystem);
 
     // 渲染循环
@@ -88,7 +58,7 @@ int main()
             elapsedTime = 0.0f;
         }
 
-        RMEngine::RenderSystem::getInstance().tick(deltaTime);
+        RenderSystem::getInstance().tick(deltaTime);
 
         windowSystem.swapBuffers();
         windowSystem.pollEvents();
