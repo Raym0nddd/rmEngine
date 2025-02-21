@@ -2,8 +2,12 @@
 
 add_rules("mode.debug", "mode.release")
 
+-- 设置c++标准为c++17
+set_languages("c++17")
+
 -- 添加远程依赖包
-add_requires("glfw", "glad", "glm", "imgui", "spdlog", "assimp", "stb", "rttr", "cereal", "entt")
+add_requires("glfw", "glad", "glm", "spdlog", "assimp", "stb", "rttr", "cereal", "entt")
+add_requires("imgui v1.91.8-docking", {configs = {glfw = true, opengl3 = true, wchar32 = true}})
 
 target("rmEngine")
 -- FIXME: 暂时先编译为可执行文件，后续会改为静态库给到Editor
@@ -15,7 +19,8 @@ target("rmEngine")
 
     add_files("**.cpp")
     
-    add_packages("glfw", "glad", "glm", "imgui", "spdlog", "stb", "assimp")
+    add_packages("glfw", "glad", "glm", "spdlog", "stb", "assimp")
+    add_packages("imgui", { public = true })
 
 --
 -- If you want to known more usage about xmake, please see https://xmake.io

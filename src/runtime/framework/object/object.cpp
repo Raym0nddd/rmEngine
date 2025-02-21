@@ -18,29 +18,5 @@ GObjectID GObjectIDAllocator::alloc()
 }
 #pragma endregion
 
-GameObject::~GameObject()
-{
-    m_components.clear();
-}
-
-void GameObject::tick(float deltaTime)
-{
-    for(auto& component : m_components)
-    {
-        // FIXME：后面再针对playmode和Editormode进行判断
-        component.tick(deltaTime);
-    }
-}
-
-bool GameObject::hasComponent(const std::string& componentTypeName) const
-{
-    return true;
-    // TODO:等component接入反射系统后，再遍历比较名字
-    for(const auto& component : m_components)
-    {
-
-    }
-}
-
 
 } // namespace RMEngine

@@ -8,8 +8,6 @@
 #include "opengl_shader.hpp"
 #include "opengl_buffer.hpp"
 
-#define MAX_INFLUENCE_BONES 4
-
 namespace RMEngine
 {
     // 光源的定义暂时放在这里
