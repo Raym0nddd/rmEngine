@@ -6,7 +6,7 @@ add_rules("mode.debug", "mode.release")
 set_languages("c++17")
 
 -- 添加远程依赖包
-add_requires("glfw", "glad", "glm", "spdlog", "assimp", "stb", "rttr", "cereal", "entt")
+add_requires("glfw", "glad", "glm", "spdlog", "assimp", "stb", "rttr", "cereal", "entt", "fmt")
 add_requires("imgui v1.91.8-docking", {configs = {glfw = true, opengl3 = true, wchar32 = true}})
 
 target("rmEngine")
@@ -19,7 +19,7 @@ target("rmEngine")
 
     add_files("**.cpp")
     
-    add_packages("glfw", "glad", "glm", "spdlog", "stb", "assimp")
+    add_packages("glfw", "glad", "glm", "spdlog", "stb", "assimp", "entt", "fmt", "cereal")
     add_packages("imgui", { public = true })
 
 --

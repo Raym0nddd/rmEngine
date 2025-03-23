@@ -1,25 +1,65 @@
 #include "render_system.hpp"
-#define STB_IMAGE_IMPLEMENTATION
-#include <stb/stb_image.h>
-
-extern const unsigned int SCREEN_WIDTH;
-extern const unsigned int SCREEN_HEIGHT;
+#include "function/window/window_system.hpp"
 
 namespace RMEngine
 {
     void RenderSystem::init()
     {
-        m_opengl_manager.init();
-        prepareTestBoxDrawData();
-        // prepareTestTriangleDrawData();
+        // 初始化OpenGL
+        setUpOpengl();
+
+        auto screenSize = Dimension2D{SCREEN_WIDTH, SCREEN_HEIGHT};
+        // 初始化渲染场景
+        m_render_scene.init(screenSize);
+
+        auto viewPort = Rect2D{{SCREEN_WIDTH, SCREEN_HEIGHT}, {0, 0}};
+        // 初始化渲染管（目前为前向渲染）
+        m_pipeline = std::make_unique<ForwardRenderPipeline>(viewPort);
     }
 
     void RenderSystem::tick(float deltaTime)
     {
-        m_opengl_manager.tick(deltaTime);
-        m_render_camera.tick(deltaTime);
+        // 清理缓冲
+        clearColorAndDepth();
+
+        // 更新相机
+        m_render_scene.tickEditorCamera(deltaTime);
+        // 渲染场景
+        m_render_scene.cookRenderableScene();
+
+        m_pipeline->render(m_render_scene);
     }
-#pragma region Test Camera Control Callback
+
+    void RenderSystem::setUpOpengl() const
+    {
+        // 加载OpenGL函数
+        if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+        {
+            LOG_ERROR_CORE("Fail to init GLAD!");
+            exit(-1);
+        }
+
+        LOG_DEBUG_CORE("Opengl Init Success! with {0}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+    }
+
+    // ！！！注意：频繁调用会影响性能
+    void RenderSystem::checkOpenglError() const
+    {
+        GLenum error = glGetError();
+        if (error != GL_NO_ERROR)
+        {
+            LOG_ERROR_CORE("OpenGL Error: {0}", error);
+        }
+    }
+
+    void RenderSystem::clearColorAndDepth() const
+    {
+        // glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
+
+#pragma region Test Camera Control Callback(后续会放到EditorUI中绑定)
     void RenderSystem::registerInputCallbacks(WindowSystem &windowSystem)
     {
         windowSystem.registerOnMouseButtonCallback(std::bind(&RenderSystem::testRightButtonPressCallback,
@@ -38,69 +78,70 @@ namespace RMEngine
     {
         if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS)
         {
-            m_render_camera.setMode(RMOpenglCamera::CameraMode::EditorFocus);
+            m_render_scene.m_editorCamera.setMode(Camera::CameraMode::EditorFocus);
             WindowSystem::getInstance().setFocusMode(true);
         }
         else
         {
-            m_render_camera.setMode(RMOpenglCamera::CameraMode::EditorIdle);
-            m_render_camera.clearState();
+            m_render_scene.m_editorCamera.setMode(Camera::CameraMode::EditorIdle);
+            m_render_scene.m_editorCamera.clearState();
             WindowSystem::getInstance().setFocusMode(false);
         }
     }
     void RenderSystem::testWindowResizeCallback(int width, int height)
     {
-        m_opengl_manager.viewPortResize(width, height);
+        Rect2D viewport = {{static_cast<size_t>(width), static_cast<size_t>(height)}, {0, 0}};
+        m_pipeline->setViewport(viewport);
     }
     void RenderSystem::testMoveCameraCallback(int key, int scancode, int action, int mods)
     {
         if (key == GLFW_KEY_W && action == GLFW_PRESS)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Forward, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Forward, true);
         }
         else if (key == GLFW_KEY_S && action == GLFW_PRESS)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Backward, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Backward, true);
         }
         else if (key == GLFW_KEY_A && action == GLFW_PRESS)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Left, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Left, true);
         }
         else if (key == GLFW_KEY_D && action == GLFW_PRESS)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Right, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Right, true);
         }
         else if (key == GLFW_KEY_Q && action == GLFW_PRESS)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Up, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Down, true);
         }
         else if (key == GLFW_KEY_E && action == GLFW_PRESS)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Down, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Up, true);
         }
         else if (key == GLFW_KEY_W && action == GLFW_RELEASE)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Forward, false);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Forward, false);
         }
         else if (key == GLFW_KEY_S && action == GLFW_RELEASE)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Backward, false);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Backward, false);
         }
         else if (key == GLFW_KEY_A && action == GLFW_RELEASE)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Left, false);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Left, false);
         }
         else if (key == GLFW_KEY_D && action == GLFW_RELEASE)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Right, false);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Right, false);
         }
         else if (key == GLFW_KEY_Q && action == GLFW_RELEASE)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Up, false);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Up, false);
         }
         else if (key == GLFW_KEY_E && action == GLFW_RELEASE)
         {
-            m_render_camera.setState(RMOpenglCamera::CameraMovement::Down, false);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Down, false);
         }
     }
 
@@ -124,116 +165,12 @@ namespace RMEngine
         lastY = ypos;
 
         // LOG_DEBUG_CORE("Mouse Move: x {0}, y {1}, xoffset {2} yoffset {3}", xpos, ypos, xoffset, yoffset);
-        m_render_camera.processMouseMovement(xoffset, yoffset);
+        m_render_scene.m_editorCamera.processMouseMovement(xoffset, yoffset);
     }
 
     void RenderSystem::testZoomCameraCallback(double xoffset, double yoffset)
     {
-        m_render_camera.processMouseScroll(yoffset);
+        m_render_scene.m_editorCamera.processMouseScroll(yoffset);
     }
 #pragma endregion
-
-    void RenderSystem::prepareTestBoxDrawData()
-    {
-        // 初始化光源
-        test_light.position = glm::vec3(1.2f, 1.0f, 2.0f);
-        test_light.intensity = glm::vec3(0.3);
-
-        // 初始化摄像机
-        m_render_camera.setZoom(90.0, SCREEN_WIDTH / SCREEN_HEIGHT);
-        m_render_camera.lookAt(glm::vec3(0.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-
-        // 准备vertecies
-        std::vector<Vertex> vertices = {
-            {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f}},
-            {{0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {1.0f, 0.0f}},
-            {{0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {1.0f, 1.0f}},
-            {{0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {1.0f, 1.0f}},
-            {{-0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 1.0f}},
-            {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f}},
-
-            {{-0.5f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f}},
-            {{0.5f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 0.0f}},
-            {{0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
-            {{0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
-            {{-0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},
-            {{-0.5f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f}},
-
-            {{-0.5f, 0.5f, 0.5f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-            {{-0.5f, 0.5f, -0.5f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 1.0f}},
-            {{-0.5f, -0.5f, -0.5f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},
-            {{-0.5f, -0.5f, -0.5f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},
-            {{-0.5f, -0.5f, 0.5f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-            {{-0.5f, 0.5f, 0.5f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-
-            {{0.5f, 0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-            {{0.5f, 0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 1.0f}},
-            {{0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},
-            {{0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},
-            {{0.5f, -0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-            {{0.5f, 0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},
-
-            {{-0.5f, -0.5f, -0.5f}, {0.0f, -1.0f, 0.0f}, {0.0f, 1.0f}},
-            {{0.5f, -0.5f, -0.5f}, {0.0f, -1.0f, 0.0f}, {1.0f, 1.0f}},
-            {{0.5f, -0.5f, 0.5f}, {0.0f, -1.0f, 0.0f}, {1.0f, 0.0f}},
-            {{0.5f, -0.5f, 0.5f}, {0.0f, -1.0f, 0.0f}, {1.0f, 0.0f}},
-            {{-0.5f, -0.5f, 0.5f}, {0.0f, -1.0f, 0.0f}, {0.0f, 0.0f}},
-            {{-0.5f, -0.5f, -0.5f}, {0.0f, -1.0f, 0.0f}, {0.0f, 1.0f}},
-
-            {{-0.5f, 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f}},
-            {{0.5f, 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f}},
-            {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
-            {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
-            {{-0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},
-            {{-0.5f, 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f}}};
-
-        // 准备indecies
-        std::vector<unsigned int> indices(vertices.size());
-        for (unsigned int i = 0; i < vertices.size(); i++)
-        {
-            indices[i] = i;
-        }
-
-        // 加载并准备texture
-        Texture diffuseMap, specularMap;
-        diffuseMap.type = Texture::TYPE_DIFFUSE;
-        diffuseMap.path = "../../../../asset/texture/container2.png";
-        diffuseMap.id = loadTexture(diffuseMap.path.c_str());
-        specularMap.type = Texture::TYPE_SPECULAR;
-        specularMap.path = "../../../../asset/texture/container2_specular.png";
-        specularMap.id = loadTexture(specularMap.path.c_str());
-        std::vector<Texture> textures{
-            diffuseMap,
-            specularMap};
-
-        m_draw_mesh.emplace_back(vertices, indices, textures);
-    }
-
-    void RenderSystem::prepareTestTriangleDrawData()
-    {
-        // 初始化相机
-        auto &render_camera = RenderSystem::getInstance().m_render_camera;
-        render_camera.setZoom(45.0, SCREEN_WIDTH / SCREEN_HEIGHT);
-        render_camera.lookAt(glm::vec3(0.0f, 0.0f, 3.0f), glm::vec3(0.0f, 0.0f, 0.0f));
-
-        // 初始化vertices
-        std::vector<Vertex> vertices = {
-            // Vertex(glm::vec3(0.5f, 0.5f, 0.0f)),
-            // Vertex(glm::vec3(0.5f, -0.5f, 0.0f)),
-            // Vertex(glm::vec3(-0.5f, -0.5f, 0.0f)),
-            // Vertex(glm::vec3(-0.5f, 0.5f, 0.0f)),
-            Vertex({0.5f, 0.5f, 0.0f}),
-            Vertex({0.5f, -0.5f, 0.0f}),
-            Vertex({-0.5f, -0.5f, 0.0f}),
-            Vertex({-0.5f, 0.5f, 0.0f}),
-        };
-
-        // 初始化indices
-        std::vector<unsigned int> indices = {
-            0, 1, 3,
-            1, 2, 3};
-
-        m_draw_mesh.emplace_back(Mesh(vertices, indices, {}));
-    }
-
 } // namespace RMEngine

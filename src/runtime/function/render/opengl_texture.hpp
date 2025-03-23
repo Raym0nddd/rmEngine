@@ -1,7 +1,5 @@
 #pragma once
 
-#include "opengl_manager.hpp"
-
 #include <string>
 #include <glad/glad.h>
 
@@ -10,18 +8,18 @@ namespace RMEngine
     struct Offset2D
     {
         int x {0}, y {0};
-    }
+    };
 
     struct Dimension2D
     {
         size_t width {0}, height {0};        
-    }
+    };
 
     struct Rect2D
     {
         Dimension2D size;
         Offset2D offset;
-    }
+    };
 
     // 纹理格式
     enum class TexelFormat : GLenum
@@ -39,25 +37,27 @@ namespace RMEngine
 
     class Texture
     {
-        friend class OpenglManager;
+        friend class RenderResource;
 
     public:
         Texture() = default;
-        Texture(const Texture&) = delete;   // 禁止拷贝
-        Texture(Texture&&) noexcept;        // 移动构造
-        ~Texture();
+        Texture(const Texture&) = default;                  // 拷贝构造
+        Texture(Texture&&) noexcept;                        // 移动构造
+        ~Texture() = default;
+        
+        Texture& operator=(const Texture&) = default;       // 拷贝赋值
+        Texture& operator=(Texture&&) noexcept;             // 右值赋值
         
         Texture(GLuint id, 
                 GLenum type,
-                PixelFormat,
+                TexelFormat,
                 Dimension2D,
                 uint32_t depth,
                 uint32_t numMipLevels,
                 uint32_t numLayers);
                 
-        Texture& operator=(const Texture&) = delete;   // 禁止左值赋值
-        Texture& operator=(Texture&&) noexcept;        // 右值赋值
 
+        GLuint getId() const;
         GLenum getType() const;
         Dimension2D getSize() const;
         uint32_t getNumMipLevels() const;
@@ -74,7 +74,7 @@ namespace RMEngine
         uint32_t m_numMipLevels {1u};
         uint32_t m_numLayers {0u};
 
-        TexelFormat m_texelFormat {TexelFormat::Unknown}
+        TexelFormat m_texelFormat {TexelFormat::UNKNOWN};
     };
 
     // 纹理类型

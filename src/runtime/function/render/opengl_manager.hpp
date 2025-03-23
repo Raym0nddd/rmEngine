@@ -9,21 +9,18 @@ namespace RMEngine
 {
     class OpenglManager
     {
-    public:
-        OpenglManager() = default;
-        ~OpenglManager() = default;
+    // public:
+    //     OpenglManager() = default;
+    //     ~OpenglManager() = default;
 
-        void syncScene();
+    //     void syncScene();
 
-        void tick(float deltaTime);
-        void init();
+    //     void tick(float deltaTime);
+    //     void init();
 
-        void viewPortResize(int, int);
+    //     void viewPortResize(int, int);
 
-        // 清理framebuffer
-        void clear();
-
-    private:
-        OpenglLightingPass m_lighting_pass;
+    //     // 清理framebuffer
+    //     void clear();
     };
 } // namespace RMEngine

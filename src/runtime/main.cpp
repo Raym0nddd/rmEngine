@@ -1,19 +1,11 @@
-#include <GLFW/glfw3.h>
-#include <glad/glad.h>
-
 #include "function/render/render_system.hpp"
 #include "function/window/window_system.hpp"
+#include "framework/scene/scene_manager.hpp"
 
-const unsigned int SCREEN_WIDTH = 800;
-const unsigned int SCREEN_HEIGHT = 800;
+const unsigned int SCREEN_WIDTH = 1000;
+const unsigned int SCREEN_HEIGHT = 1000;
 
-void framebuffer_size_callback(GLFWwindow *window, int width, int height)
-{
-    LOG_INFO_CORE("Resize window to width: {}, height: {}", width, height);
-    glViewport(0, 0, width, height);
-}
-
-int test_render_system()
+int main()
 {
     using namespace RMEngine;
 
@@ -23,14 +15,16 @@ int test_render_system()
     // 初始化WindowSystem
     WindowSystemInitInfo initInfo =
         {
-            800,                  // width
-            800,                  // height
+            SCREEN_WIDTH,                  // width
+            SCREEN_HEIGHT,                  // height
             "Test Window System", // window title
             false                 // fullscreen
         };
     WindowSystem::getInstance().init(initInfo);
     // 初始化RenderSystem
     RenderSystem::getInstance().init();
+    // 初始化SceneManager
+    SceneManager::getInstance().init();
 
     // 注册Input事件
     auto &renderSystem = RenderSystem::getInstance();
@@ -40,6 +34,10 @@ int test_render_system()
     // 渲染循环
     while (!(windowSystem.shouldClose()))
     {
+        #include <chrono>
+        #include <thread>
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastTime;
         lastTime = currentFrame;
@@ -59,10 +57,12 @@ int test_render_system()
         }
 
         RenderSystem::getInstance().tick(deltaTime);
+        SceneManager::getInstance().tick(deltaTime);
 
         windowSystem.swapBuffers();
         windowSystem.pollEvents();
     }
+
 
     return 0;
 }

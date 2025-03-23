@@ -9,7 +9,7 @@
 
 namespace RMEngine
 {
-    class RMOpenglCamera
+    class Camera
     {
     public:
         enum class CameraMovement
@@ -30,7 +30,7 @@ namespace RMEngine
             EditorFocus
         };
 
-        RMOpenglCamera(
+        Camera(
             glm::vec3 position = glm::vec3(0.f, 0.f, 0.f),
             glm::vec3 worldUp = glm::vec3(0.f, 1.f, 0.f),
             float yaw = 0.f,
@@ -44,7 +44,7 @@ namespace RMEngine
             m_current_mode = CameraMode::EditorIdle; // 默认Editor模式
         }
 
-        ~RMOpenglCamera() = default;
+        ~Camera() = default;
 
         void lookAt(
             const glm::vec3 &position,
@@ -68,28 +68,36 @@ namespace RMEngine
             //                 m_forward.x, m_forward.y, m_forward.z, m_right.x, m_right.y, m_right.z, m_up.x, m_up.y, m_up.z);
         }
 
-        glm::vec3 getCameraPos()
+        glm::vec3 getPosition()
         {
             return m_position;
+        }
+        glm::vec3 getForward()
+        {
+            return m_forward;
+        }
+        glm::vec3 getRight()
+        {
+            return m_right;
         }
 
         glm::mat4 getViewMatrix()
         {
+            // LOG_DEBUG_CORE("Camera at {0}, {1}, {2} look forward {3}, {4}, {5}, right {6}, {7}, {8}",
+                        //    m_position.x, m_position.y, m_position.z, m_forward.x, m_forward.y, m_forward.z, m_right.x, m_right.y, m_right.z);
+
             auto viewMatrix = glm::mat4(1.f);
             if (m_current_mode != CameraMode::Play)
             {
                 viewMatrix = glm::lookAt(m_position, m_position + m_forward, m_up);
             }
-            else
-            {
-                // TODO：后续增加在playMode返回主摄像头的viewMatrix（同时维护多个viewMatrix??）
-            }
 
             return viewMatrix;
         }
 
-        glm::mat4 getProjectiveMatrix()
+        glm::mat4 getProjectionMatrix()
         {
+            // LOG_DEBUG_CORE("Camera Projection: fovy: {0}, aspect: {1}, znear: {2}, zfar: {3}", m_fovy, m_aspect, m_znear, m_zfar);
             return glm::perspective(glm::radians(m_fovy / 2), m_aspect, m_znear, m_zfar);
         }
 
@@ -131,9 +139,17 @@ namespace RMEngine
             }
             if (glm::length(direction) > 0)
             {
+                adjustMoveSpeed(deltaTime, true);
                 direction = glm::normalize(direction);
                 // 按照当前的方向移动
                 m_position += m_move_speed * (direction.x * m_right + direction.y * m_up + direction.z * m_forward);
+
+                // LOG_DEBUG_CORE("Camera Move: frame_id {0} position {1}, {2}, {3}", frame_id, m_position.x, m_position.y, m_position.z);
+            }
+            else
+            {
+                // 重置速度
+                adjustMoveSpeed(deltaTime, false);
             }
         }
 
@@ -200,6 +216,7 @@ namespace RMEngine
         static constexpr float MIN_FOV = 10.f;
         static constexpr float MAX_FOV = 89.f;
         static constexpr float MAX_PITCH = 89.0f;
+        static constexpr float MAX_MOVE_SPEED = 0.5f;
 
         CameraMode m_current_mode;
         glm::vec3 m_position;
@@ -238,6 +255,23 @@ namespace RMEngine
             m_yaw = glm::degrees(atan2(m_forward.z, m_forward.x));
             m_pitch = glm::degrees(asin(m_forward.y));
             // LOG_DEBUG_CORE("Camera yaw: {0}, pitch: {1}", m_yaw, m_pitch);
+        }
+
+        // 动态调整移动速度
+        void adjustMoveSpeed(float deltaTime, bool isMoving)
+        {
+            if(!isMoving)
+            {
+                m_move_speed = 0.05f;
+            }
+            else
+            {
+                m_move_speed += 0.1f * deltaTime;
+                // LOG_DEBUG_CORE("Camera is moving! speed from {0} to {1}", m_move_speed - 0.05f * deltaTime, m_move_speed);
+
+                if (m_move_speed > MAX_MOVE_SPEED)
+                    m_move_speed = MAX_MOVE_SPEED;
+            }
         }
     };
 } // namespace RMEngine

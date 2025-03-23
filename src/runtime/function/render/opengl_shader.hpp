@@ -11,7 +11,7 @@
 
 namespace RMEngine
 {
-    class OpenglShaderPrograme
+    class OpenglShaderProgram
     {
     public:
         static constexpr const char *CHECK_TYPE_VERTEX = "VERTEX";
@@ -19,9 +19,9 @@ namespace RMEngine
         static constexpr const char *CHECK_TYPE_GEOMETRY = "GEOMETRY";
         static constexpr const char *CHECK_TYPE_PROGRAME = "PROGRAME";
 
-        unsigned int m_programeId;
-        OpenglShaderPrograme() = default;
-        ~OpenglShaderPrograme() = default;
+        unsigned int m_programId;
+        OpenglShaderProgram() = default;
+        ~OpenglShaderProgram() = default;
 
         void init(const char *vertexPath, const char *fragmentPath, const char *geometryPath = nullptr)
         {
@@ -89,13 +89,13 @@ namespace RMEngine
             }
 
             // 链接着色器程序
-            m_programeId = glCreateProgram();
-            glAttachShader(m_programeId, vertex);
-            glAttachShader(m_programeId, fragment);
+            m_programId = glCreateProgram();
+            glAttachShader(m_programId, vertex);
+            glAttachShader(m_programId, fragment);
             if (geometry != -1)
-                glAttachShader(m_programeId, geometry);
-            glLinkProgram(m_programeId);
-            checkCompileErrors(m_programeId, CHECK_TYPE_PROGRAME);
+                glAttachShader(m_programId, geometry);
+            glLinkProgram(m_programId);
+            checkCompileErrors(m_programId, CHECK_TYPE_PROGRAME);
 
             m_is_init = true;
             glDeleteShader(vertex);
@@ -112,56 +112,56 @@ namespace RMEngine
                 return;
             }
 
-            glUseProgram(m_programeId);
+            glUseProgram(m_programId);
         }
 #pragma region 设置全局变量的接口
         inline void setBool(const std::string name, bool val) const
         {
-            glUniform1i(glGetUniformLocation(m_programeId, name.c_str()), val);
+            glUniform1i(glGetUniformLocation(m_programId, name.c_str()), val);
         }
         inline void setInt(const std::string name, int val) const
         {
-            glUniform1i(glGetUniformLocation(m_programeId, name.c_str()), val);
+            glUniform1i(glGetUniformLocation(m_programId, name.c_str()), val);
         }
         inline void setFloat(const std::string name, float val) const
         {
-            glUniform1f(glGetUniformLocation(m_programeId, name.c_str()), val);
+            glUniform1f(glGetUniformLocation(m_programId, name.c_str()), val);
         }
         inline void setVec2(const std::string name, const glm::vec2 &val) const
         {
-            glUniform2fv(glGetUniformLocation(m_programeId, name.c_str()), 1, &val[0]);
+            glUniform2fv(glGetUniformLocation(m_programId, name.c_str()), 1, &val[0]);
         }
         inline void setVec2(const std::string name, float x, float y) const
         {
-            glUniform2f(glGetUniformLocation(m_programeId, name.c_str()), x, y);
+            glUniform2f(glGetUniformLocation(m_programId, name.c_str()), x, y);
         }
         inline void setVec3(const std::string name, const glm::vec3 &val) const
         {
-            glUniform3fv(glGetUniformLocation(m_programeId, name.c_str()), 1, &val[0]);
+            glUniform3fv(glGetUniformLocation(m_programId, name.c_str()), 1, &val[0]);
         }
         inline void setVec3(const std::string name, float x, float y, float z) const
         {
-            glUniform3f(glGetUniformLocation(m_programeId, name.c_str()), x, y, z);
+            glUniform3f(glGetUniformLocation(m_programId, name.c_str()), x, y, z);
         }
         inline void setVec4(const std::string name, const glm::vec4 val) const
         {
-            glUniform4fv(glGetUniformLocation(m_programeId, name.c_str()), 1, &val[0]);
+            glUniform4fv(glGetUniformLocation(m_programId, name.c_str()), 1, &val[0]);
         }
         inline void setVec4(const std::string name, float x, float y, float z, float w) const
         {
-            glUniform4f(glGetUniformLocation(m_programeId, name.c_str()), x, y, z, w);
+            glUniform4f(glGetUniformLocation(m_programId, name.c_str()), x, y, z, w);
         }
         inline void setMat2(const std::string name, glm::mat2 &mat) const
         {
-            glUniformMatrix2fv(glGetUniformLocation(m_programeId, name.c_str()), 1, GL_FALSE, &mat[0][0]);
+            glUniformMatrix2fv(glGetUniformLocation(m_programId, name.c_str()), 1, GL_FALSE, &mat[0][0]);
         }
         inline void setMat3(const std::string name, glm::mat3 &mat) const
         {
-            glUniformMatrix3fv(glGetUniformLocation(m_programeId, name.c_str()), 1, GL_FALSE, &mat[0][0]);
+            glUniformMatrix3fv(glGetUniformLocation(m_programId, name.c_str()), 1, GL_FALSE, &mat[0][0]);
         }
         inline void setMat4(const std::string name, glm::mat4 &mat) const
         {
-            glUniformMatrix4fv(glGetUniformLocation(m_programeId, name.c_str()), 1, GL_FALSE, &mat[0][0]);
+            glUniformMatrix4fv(glGetUniformLocation(m_programId, name.c_str()), 1, GL_FALSE, &mat[0][0]);
         }
 #pragma endregion
 

@@ -19,12 +19,13 @@ namespace RMEngine
         m_width = init_info.width;
         m_height = init_info.height;
 
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3); // 设置窗口使用的OpenGL版本，或许可以使用更高的？？
-        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4); // 设置窗口使用的OpenGL版本
+        glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); // 使用核心Opengl设置
         glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, true);               // 开启Opengl调试上下文（Release时关闭）
         // glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         // 如有需要，可以在下面添加更多的 WindowHint
+        LOG_DEBUG_CORE("Create window with width: {0}, height: {1}", m_width, m_height);
 
         m_window = glfwCreateWindow(m_width, m_height, init_info.title, nullptr, nullptr);
         if (!m_window)

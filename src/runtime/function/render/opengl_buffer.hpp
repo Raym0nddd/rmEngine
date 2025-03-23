@@ -1,6 +1,5 @@
 #pragma once
 
-#include "opengl_manager.hpp"
 #include <glad/glad.h>
 
 namespace RMEngine
@@ -8,6 +7,9 @@ namespace RMEngine
     // opengl buffer封装
     class Buffer
     {
+        friend class RenderResource;
+        friend class BasePass;
+        
     public:
         Buffer() = default;
         Buffer(const Buffer &) = delete;
@@ -30,7 +32,7 @@ namespace RMEngine
     // VAO封装
     class VertexBuffer : public Buffer
     {
-        friend class OpenglManager;
+        friend class RenderResource;
 
     public:
         VertexBuffer() = default;
@@ -51,7 +53,7 @@ namespace RMEngine
     // EBO封装
     class IndexBuffer : public Buffer
     {
-        friend class OpenglManager;
+        friend class RenderResource;
 
     public:
         IndexBuffer() = default;

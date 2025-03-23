@@ -1,10 +1,10 @@
 #pragma once
 
-#include "opengl_manager.hpp"
 #include "opengl_mesh.hpp"
 #include "render_material.hpp"
 
 #include <optional>
+#include <glm/gtc/matrix_transform.hpp>
 
 namespace RMEngine
 {
@@ -43,22 +43,42 @@ namespace RMEngine
         };
     };
 
+    struct Transform
+    {
+        glm::vec3 position {0.0f};
+        glm::vec3 rotationEular {0.0f};
+        glm::vec3 scale {1.0f};
+
+        glm::mat4 getModelMatrix() const
+        {
+            glm::mat4 model = glm::mat4(1.0f);
+            model = glm::translate(model, position);
+            model = glm::rotate(model, glm::radians(rotationEular.x), glm::vec3(1.0f, 0.0f, 0.0f));
+            model = glm::rotate(model, glm::radians(rotationEular.y), glm::vec3(0.0f, 1.0f, 0.0f));
+            model = glm::rotate(model, glm::radians(rotationEular.z), glm::vec3(0.0f, 0.0f, 1.0f));
+            model = glm::scale(model, scale);
+            return model;
+        }
+    };
+
     // 可被渲染的数据对象（包括UI） 
     struct Renderable
     {
         RenderableType type;
 
-        std::weak_ptr<Mesh> mesh = nullptr;
-        std::weak_ptr<Material> mat = nullptr;
+        Transform transform;
+        const Mesh& mesh;
+        const Material& matertial;
 
-        // TODO：视锥剔除的AABB
         std::optional<RenderableUIData> uiData;
+        
+        // TODO：视锥剔除的AABB
     };
 
     struct RenderableGroup
     {
-        bool isInstancing {false};
+        bool isInstancing = false;
         std::vector<Renderable> renderables;
-    }
+    };
 
 } // namespace RMEngine

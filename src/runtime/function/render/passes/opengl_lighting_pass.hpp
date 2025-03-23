@@ -1,20 +1,28 @@
 #pragma once
 
-#include "../opengl_shader.hpp"
+#include "opengl_base_pass.hpp"
+
+#include <glad/glad.h>
 
 namespace RMEngine
 {
-    class OpenglLightingPass
+    class RenderScene;
+
+    class LightingPass : public BasePass
     {
     public:
-        OpenglLightingPass() = default;
-        ~OpenglLightingPass() = default;
+        LightingPass() = default;
+        ~LightingPass() = default;
         
-        void init(std::string vertexShaderName="blinn_phone.vs", std::string fragmentShaderName="blinn_phone.fs");
-        void draw();
+        void draw(RenderScene&) override;
         void clear();
+        
+    protected:
+        static constexpr int MAX_DIRECTIONAL_LIGHTS = 4;
+        static constexpr int MAX_POINT_LIGHTS = 4;
+        
 
-    private:
-        OpenglShaderPrograme m_current_shader;
+        void setUpCamera(RenderScene&);
+        void setUpLights(RenderScene&);
     };
 } // namespcae RMEngine
