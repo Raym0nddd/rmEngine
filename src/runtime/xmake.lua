@@ -10,6 +10,7 @@ add_requires("glfw", "glad", "glm", "spdlog", "assimp", "stb", "rttr", "cereal",
 add_requires("imgui v1.91.8-docking", {configs = {glfw = true, opengl3 = true, wchar32 = true}})
 
 target("rmEngine")
+    set_default(true)
 -- FIXME: 暂时先编译为可执行文件，后续会改为静态库给到Editor
     set_kind("binary")
 

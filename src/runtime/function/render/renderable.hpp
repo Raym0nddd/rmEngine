@@ -68,7 +68,7 @@ namespace RMEngine
 
         Transform transform;
         const Mesh& mesh;
-        const Material& matertial;
+        Ptr<Material> material = nullptr;
 
         std::optional<RenderableUIData> uiData;
         

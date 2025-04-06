@@ -5,6 +5,7 @@ namespace RMEngine
     ForwardRenderPipeline::ForwardRenderPipeline(const Rect2D& viewport)
     {
         m_lightingPass.setViewport(viewport);
+        m_lightingPass.setDepthConfig(DepthConfig());
     }
 
     void ForwardRenderPipeline::render(RenderScene& scene)

@@ -1,5 +1,6 @@
 #pragma once
 #include "core/base/singleton_wrapper.hpp"
+#include "core/base/ptr_macro.hpp"
 #include "logic_scene.hpp"
 
 
@@ -14,10 +15,10 @@ namespace RMEngine
         void init();
         void tick(float deltaTime);
 
-        std::shared_ptr<LogicScene> getCurrentScene();
-        std::shared_ptr<LogicScene> getScene(const std::string& name);
+        Ptr<LogicScene> getCurrentScene();
+        Ptr<LogicScene> getScene(const std::string& name);
     private:
-        std::shared_ptr<LogicScene> m_currentScene = nullptr;
-        std::unordered_map<std::string, std::shared_ptr<LogicScene>> m_scenes;
+        Ptr<LogicScene> m_currentScene = nullptr;
+        std::unordered_map<std::string, Ptr<LogicScene>> m_scenes;
     };
 } // namespace RMEngine

@@ -34,10 +34,6 @@ int main()
     // 渲染循环
     while (!(windowSystem.shouldClose()))
     {
-        #include <chrono>
-        #include <thread>
-        std::this_thread::sleep_for(std::chrono::milliseconds(20));
-        
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastTime;
         lastTime = currentFrame;

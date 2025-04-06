@@ -33,7 +33,7 @@ namespace RMEngine
         {
             if (property.type == MatProperty::Type::Texture2D)
             {
-                pass.setTexture2D(name, RenderResource::getInstance().getTexture2D(name, std::get<std::string>(property.value)), textureSlot++);
+                pass.setTexture2D(name, RenderResource::getInstance().getTexture2D(std::get<std::string>(property.value)), textureSlot++);
             }
             else if (property.type == MatProperty::Type::Int)
             {

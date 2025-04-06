@@ -27,7 +27,7 @@ namespace RMEngine
             glEnable(GL_DEPTH_TEST);
             glDepthFunc(static_cast<GLenum>(depthconfig.depthCompareOp));
             glDepthMask(depthconfig.useDepthWrite);
-            LOG_DEBUG_CORE("Depth Test enabled with compareOp {0}, write {1}", static_cast<GLenum>(depthconfig.depthCompareOp), depthconfig.useDepthWrite);
+            // LOG_DEBUG_CORE("Depth Test enabled with compareOp {0}, write {1}", static_cast<GLenum>(depthconfig.depthCompareOp), depthconfig.useDepthWrite);
         }
 
         // 设置模板测试
@@ -126,7 +126,7 @@ namespace RMEngine
         // 渲染每一个Renderable
         for(auto& renderable : renderables)
         {
-            renderable.matertial.useMaterial(*this);
+            renderable.material->useMaterial(*this);
 
             // 设置模型矩阵
             setMat4("model", renderable.transform.getModelMatrix());

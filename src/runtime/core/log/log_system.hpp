@@ -3,6 +3,8 @@
 #define SPDLOG_ACTIVE_LEVEL SPDLOG_LEVEL_INFO
 
 #include "core/base/singleton_wrapper.hpp"
+#include "core/base/ptr_macro.hpp"
+
 #include <spdlog/spdlog.h>
 
 namespace RMEngine
@@ -63,7 +65,7 @@ namespace RMEngine
         }
 
     private:
-        std::shared_ptr<spdlog::logger> m_Core_logger;
-        std::shared_ptr<spdlog::logger> m_Client_logger;
+        Ptr<spdlog::logger> m_Core_logger;
+        Ptr<spdlog::logger> m_Client_logger;
     };
 } // namespace RMEngine

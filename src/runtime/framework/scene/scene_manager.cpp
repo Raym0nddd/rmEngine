@@ -15,12 +15,12 @@ namespace RMEngine
         m_currentScene->tick(deltaTime);
     }
 
-    std::shared_ptr<LogicScene> SceneManager::getCurrentScene()
+    Ptr<LogicScene> SceneManager::getCurrentScene()
     {
         return m_currentScene;
     }
 
-    std::shared_ptr<LogicScene> SceneManager::getScene(const std::string& name)
+    Ptr<LogicScene> SceneManager::getScene(const std::string& name)
     {
         if (m_scenes.find(name) != m_scenes.end())
         {

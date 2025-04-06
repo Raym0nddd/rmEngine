@@ -7,7 +7,7 @@
 #include <fmt/core.h>
 #include <string_view>
 
-// TODO:支持format类型日志
+// 支持format类型日志
 #define LOG_HELPER_CORE(LOG_LEVEL, ...) \
     RMEngine::LogSystem::getInstance().log_core( \
     RMEngine::LogSystem::LogLevel::LOG_LEVEL, \

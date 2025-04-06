@@ -125,7 +125,7 @@ namespace RMEngine
         COMPONENT_NAME(MeshRenderer)
 
         // 暂时先拥有，后续改为指针（资源管理）
-        Material material;
+        std::vector<Ptr<Material>> materials;
     };
 
     // 光源相关组件
@@ -133,7 +133,7 @@ namespace RMEngine
     {
         COMPONENT_NAME(DirectionalLight)
 
-        glm::vec3 direction {1.0, -1.0, -1.0}, color {0.0}, intensity {1.0};
+        glm::vec3 direction {1.0, -1.0, -1.0}, color {1.0}, intensity {1.0};
     };
 
     struct PointLightComponent
@@ -141,6 +141,8 @@ namespace RMEngine
         COMPONENT_NAME(PointLight);
 
         glm::vec3 color {0.0}, intensity {1.0};
+
+        // TODO：衰减相关参数
     };
 
 

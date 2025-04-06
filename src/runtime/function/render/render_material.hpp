@@ -35,13 +35,6 @@ namespace RMEngine
         std::string name;
         Type type;
         std::variant<int, float, glm::vec3, glm::vec4, std::string> value;
-        // union ValueUnion
-        // {
-        //     int i;
-        //     float f;
-        //     glm::vec4 v;
-        //     std::string texturePath;
-        // } value;
 
         template <class Archive>
         void serialize(Archive &archive)
@@ -81,14 +74,14 @@ namespace RMEngine
         };
 
         Material() = default;
-        ~Material() = default;
+        virtual ~Material() = default;
 
         MatProperty getProperty(const std::string &name) const;
         void setProperty(const std::string &name, const MatProperty &property);
 
-        void useMaterial(BasePass&) const;
+        virtual void useMaterial(BasePass&) const;
 
-    private:
+    protected:
         std::string m_name = "DefaultMaterial";
         std::unordered_map<std::string, MatProperty> m_properties;
 

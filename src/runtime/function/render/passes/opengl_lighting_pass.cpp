@@ -8,16 +8,32 @@ namespace RMEngine
     {
         // 方向光设置
         auto DirectionalLights = renderScene.getDirectionalLights();
-        for (int i = 0; i < DirectionalLights.size(); i++)
+        auto dirLightCount = std::min((int)DirectionalLights.size(), MAX_DIRECTIONAL_LIGHTS);
+        for (int i = 0; i < dirLightCount; i++)
         {
-            std::string baseName = "directionalLight[" + std::to_string(i) + "]";
+            std::string baseName = "dirLights[" + std::to_string(i) + "]";
             // 设置光源
             setVec3(baseName + ".direction", DirectionalLights[i].direction);
             setVec3(baseName + ".color", DirectionalLights[i].color);
             setVec3(baseName + ".intensity", DirectionalLights[i].intensity);
         }
         // 设置uniform光源数量
-        setInt("directionalLightNum", DirectionalLights.size());
+        setInt("dirLightCount", dirLightCount);
+        // LOG_DEBUG_CORE("Set dirLightCount: {0}", dirLightCount);
+
+        // 点光源设置
+        auto PointLights = renderScene.getPointLights();
+        auto pointLightCount = std::min((int)PointLights.size(), MAX_POINT_LIGHTS);
+        for (int i = 0; i < pointLightCount; i++)
+        {
+            std::string baseName = "pointLights[" + std::to_string(i) + "]";
+            // 设置光源
+            setVec3(baseName + ".position", PointLights[i].position);
+            setVec3(baseName + ".color", PointLights[i].color);
+            setVec3(baseName + ".intensity", PointLights[i].intensity);
+        }
+        // 设置uniform光源数量
+        setInt("pointLightCount", pointLightCount);
     }
 
     void LightingPass::setUpCamera(RenderScene &renderScene)
@@ -31,15 +47,17 @@ namespace RMEngine
 
     void LightingPass::draw(RenderScene &scene)
     {
+        configSettings();
+
         auto renderables = scene.getRenderables();
         // 渲染每一个Renderable
         for (auto &renderable : renderables)
         {
-            renderable.matertial.useMaterial(*this);
+            renderable.material->useMaterial(*this);
 
             // 设置模型矩阵
-            // setMat4("model", renderable.transform.getModelMatrix());
-            setTransform(glm::mat4(1.0f));
+            setMat4("model", renderable.transform.getModelMatrix());
+            // setTransform(glm::mat4(1.0f));
             setMesh(renderable.mesh);
 
             // 设置光照参数

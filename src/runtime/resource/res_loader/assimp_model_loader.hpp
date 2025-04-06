@@ -1,11 +1,16 @@
 #pragma once
 
 #include "function/render/opengl_mesh.hpp"
+#include "function/render/render_material.hpp"
+#include "function/render/blinn_phong_material.hpp"
 #include "core/base/marco.hpp"
 
-#include <assimp/Importer.hpp>      // 导入器
-#include <assimp/scene.h>           // 场景
-#include <assimp/postprocess.h>     // 后处理
+#include <assimp/Importer.hpp>  // 导入器
+#include <assimp/scene.h>       // 场景
+#include <assimp/postprocess.h> // 后处理
+
+#include <vector>
+#include <tuple>
 
 namespace RMEngine
 {
@@ -13,20 +18,20 @@ namespace RMEngine
     {
     public:
         // 从文件中加载模型
-        std::vector<Mesh> static loadModel(const std::string &path)
+        std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> static loadModel(const std::string &path)
         {
             Assimp::Importer importer;
             // 从文件中读取模型
             const aiScene *scene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_GenNormals | aiProcess_CalcTangentSpace);
-            
+
             // 检查读取结果
             if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
             {
                 LOG_ERROR_CORE("Failed to load the .obj model: {0}, error message: {1}", path, importer.GetErrorString());
-                return std::move(std::vector<Mesh>());
+                return std::make_tuple(std::vector<Mesh>(), std::vector<Ptr<Material>>());
             }
 
-            return processNode(scene, scene->mRootNode);
+            return std::make_tuple(processNode(scene, scene->mRootNode), processMaterial(scene));
         }
 
     private:
@@ -52,21 +57,21 @@ namespace RMEngine
         // 处理网格数据
         static Mesh processMesh(const aiScene *scene, const aiMesh *aimesh)
         {
-            Mesh mesh {};
+            Mesh mesh{};
             mesh.name = aimesh->mName.C_Str();
-            
+
             // 顶点数据
             for (uint32_t i = 0; i < aimesh->mNumVertices; i++)
             {
                 Vertex vertex;
                 vertex.position = glm::vec3(aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z);
-                
+
                 // 法线数据
-                if(aimesh->HasNormals())
+                if (aimesh->HasNormals())
                     vertex.normal = glm::vec3(aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z);
                 else
-                    vertex.normal = glm::vec3(0.0f, 0.0f, 0.0f); 
-                
+                    vertex.normal = glm::vec3(0.0f, 0.0f, 0.0f);
+
                 // 纹理坐标
                 if (aimesh->mTextureCoords[0])
                 {
@@ -92,10 +97,61 @@ namespace RMEngine
                     mesh.indices.push_back(face.mIndices[j]);
                 }
             }
-            
+
+            // 材质索引
+            mesh.matIndex = aimesh->mMaterialIndex;
+
             // 返回右值
             return std::move(mesh);
         }
+
+        static std::vector<Ptr<Material>> processMaterial(const aiScene *scene)
+        {
+            std::vector<Ptr<Material>> materials;
+
+            for (uint32_t i = 0; i < scene->mNumMaterials; i++)
+            {
+                aiMaterial *material = scene->mMaterials[i];
+                // 默认使用Blinn-Phong材质
+                Ptr<BlinnPhongMaterial> mat = std::make_shared<BlinnPhongMaterial>();
+
+                // 漫反射贴图
+                for (uint32_t j = 0; j < material->GetTextureCount(aiTextureType_DIFFUSE); j++)
+                {
+                    aiString str;
+                    material->GetTexture(aiTextureType_DIFFUSE, j, &str);
+                    mat->setDiffuseTexture(str.C_Str());
+                }
+
+                // 高光贴图
+                for (uint32_t j = 0; j < material->GetTextureCount(aiTextureType_SPECULAR); j++)
+                {
+                    aiString str;
+                    material->GetTexture(aiTextureType_SPECULAR, j, &str);
+                    mat->setSpecularTexture(str.C_Str());
+                }
+
+                // 法线贴图
+                for (uint32_t j = 0; j < material->GetTextureCount(aiTextureType_NORMALS); j++)
+                {
+                    aiString str;
+                    material->GetTexture(aiTextureType_NORMALS, j, &str);
+                    mat->setNormalTexture(str.C_Str());
+                }
+
+                // 高度贴图
+                for (uint32_t j = 0; j < material->GetTextureCount(aiTextureType_HEIGHT); j++)
+                {
+                    aiString str;
+                    material->GetTexture(aiTextureType_HEIGHT, j, &str);
+                    mat->setHeightTexture(str.C_Str());
+                }
+
+                // 保证mat的顺序与mesh的材质索引一致
+                materials.emplace_back(mat);
+            }
+
+            return std::move(materials);
+        }
     };
 } // namespace RMEngine
-

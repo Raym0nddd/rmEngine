@@ -18,6 +18,7 @@ namespace RMEngine
         void clear();
         
     protected:
+        // 需要和Shader对齐
         static constexpr int MAX_DIRECTIONAL_LIGHTS = 4;
         static constexpr int MAX_POINT_LIGHTS = 4;
         

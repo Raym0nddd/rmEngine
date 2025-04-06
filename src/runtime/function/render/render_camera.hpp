@@ -262,11 +262,11 @@ namespace RMEngine
         {
             if(!isMoving)
             {
-                m_move_speed = 0.05f;
+                m_move_speed = 0.005f;
             }
             else
             {
-                m_move_speed += 0.1f * deltaTime;
+                m_move_speed += 0.001f * deltaTime;
                 // LOG_DEBUG_CORE("Camera is moving! speed from {0} to {1}", m_move_speed - 0.05f * deltaTime, m_move_speed);
 
                 if (m_move_speed > MAX_MOVE_SPEED)

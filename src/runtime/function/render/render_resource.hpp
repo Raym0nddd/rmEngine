@@ -12,6 +12,8 @@
 
 namespace RMEngine
 {
+    class Material;
+
     class RenderResource : public Singleton<RenderResource>
     {
     public:
@@ -20,11 +22,11 @@ namespace RMEngine
         // Material是复合资源，包括Texture、Shader，可以先实现底层资源的管理，再管理上层资源
 
         GLuint getShader(const std::string &name, const std::string &vertPath, const std::string &fragPath, const std::string &geomPath);
-        Texture getTexture2D(const std::string &name, const std::string &srcPath);
+        Texture getTexture2D(const std::string &filaName);
 
         // Mesh
         // 临时Mesh创建函数，后续会拓展多个CreateMesh的方式
-        std::vector<Mesh> createModel(const std::string &objPath);
+        std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> createModel(const std::string &objPath);
         Mesh& createMesh(Mesh& mesh);
 
         // VAO
@@ -43,8 +45,8 @@ namespace RMEngine
 
         // Buffer
         Buffer createBuffer(GLsizeiptr size, const void *data = nullptr);
-        std::shared_ptr<VertexBuffer> createVertexBuffer(const Mesh &);
-        std::shared_ptr<IndexBuffer> createIndexBuffer(const Mesh &);
+        Ptr<VertexBuffer> createVertexBuffer(const Mesh &);
+        Ptr<IndexBuffer> createIndexBuffer(const Mesh &);
 
     private:
         const std::string kResPath = "../../../../asset";

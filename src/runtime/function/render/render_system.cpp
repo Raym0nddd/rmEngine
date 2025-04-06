@@ -56,7 +56,7 @@ namespace RMEngine
     {
         // glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
 #pragma region Test Camera Control Callback(后续会放到EditorUI中绑定)
@@ -113,11 +113,11 @@ namespace RMEngine
         }
         else if (key == GLFW_KEY_Q && action == GLFW_PRESS)
         {
-            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Down, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Up, true);
         }
         else if (key == GLFW_KEY_E && action == GLFW_PRESS)
         {
-            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Up, true);
+            m_render_scene.m_editorCamera.setState(Camera::CameraMovement::Down, true);
         }
         else if (key == GLFW_KEY_W && action == GLFW_RELEASE)
         {

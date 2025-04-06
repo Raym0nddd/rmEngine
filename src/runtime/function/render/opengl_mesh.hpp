@@ -12,6 +12,7 @@
 #include <tuple>
 
 #include "opengl_buffer.hpp"
+#include "core/base/marco.hpp"
 
 namespace RMEngine
 {
@@ -179,13 +180,15 @@ namespace RMEngine
     struct Mesh
     {
         std::string name = "Untitled Mesh";
+        uint32_t matIndex = 0;
+
         std::vector<Vertex> vertices;
         std::vector<uint32_t> indices;
 
         // VAO和EBO对象
         GLuint vao {GL_NONE};
-        std::shared_ptr<VertexBuffer> vertexBuffer {nullptr};
-        std::shared_ptr<IndexBuffer> idxBuffer {nullptr};
+        Ptr<VertexBuffer> vertexBuffer {nullptr};
+        Ptr<IndexBuffer> idxBuffer {nullptr};
     };
 
 } // namespace RMEngine

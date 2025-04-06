@@ -25,26 +25,33 @@ namespace RMEngine
         auto view = scene->getRegistry().view<TransformComponent, MeshFilterComponent, MeshRendererComponent>();
         for (auto entity : view)
         {
-            // TODO: 为Renderable增加Transform信息，用于Model矩阵构造
             auto &transform = view.get<TransformComponent>(entity);
             auto &meshFilter = view.get<MeshFilterComponent>(entity);
             auto &meshRenderer = view.get<MeshRendererComponent>(entity);
 
             // 如果Mesh还没有加载，就加载
+            // FIXME:以后改为如果没有Mesh直接跳过！！谁给你在RenderScene加载啊！！
             if (meshFilter.meshes.empty())
             {
-                meshFilter.meshes = RenderResource::getInstance().createModel(meshFilter.meshRes);
+                auto [meshes, materials] = RenderResource::getInstance().createModel(meshFilter.meshRes);
+                meshFilter.meshes = std::move(meshes);
+                meshRenderer.materials = std::move(materials);
             }
 
-            // 对每个Mesh创建一个Renderable
-            // FIXME：目前同一GO的Mesh公用一个Mat，贴图等，SubMesh相关功能后续再加入
+            if(meshRenderer.materials.empty())
+            {
+                // 材质为空则使用默认的材质
+                LOG_ERROR_CORE("MeshRenderer {0} has no material!", meshFilter.meshRes);
+                meshRenderer.materials.emplace_back(std::make_shared<Material>());
+            }
+
             for (auto &mesh : meshFilter.meshes)
             {
                 m_renderables.emplace_back(Renderable{
                     RenderableType::Default,
                     Transform{transform.position, transform.rotationEuler, transform.scale},
                     mesh,
-                    meshRenderer.material});
+                    meshRenderer.materials[mesh.matIndex]});
             }
         }
 

@@ -6,11 +6,15 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <vector>
+#include <tuple>
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb/stb_image.h>
 
 namespace RMEngine
 {
+    class Material;
+
     GLuint RenderResource::getShader(const std::string &name, const std::string &vertPath, const std::string &fragPath, const std::string &geomPath = "")
     {
         if(m_shaderCache.find(name) != m_shaderCache.end())
@@ -34,37 +38,36 @@ namespace RMEngine
     }
 
     // 获取纹理（目前只支持2D纹理）
-    Texture RenderResource::getTexture2D(const std::string &name, const std::string &srcPath)
+    Texture RenderResource::getTexture2D(const std::string &fileName)
     {
-        if(m_textureCache.find(name) != m_textureCache.end())
+        if(m_textureCache.find(fileName) != m_textureCache.end())
         {
             // LOG_DEBUG_CORE("Texture {0} cached, use it directly", name);
-            return m_textureCache[name];
+            return m_textureCache[fileName];
         }
 
-        Texture texture = createTexture2D(srcPath);
-        m_textureCache[name] = texture;
-        LOG_DEBUG_CORE("Texture {0} created", name);
+        // 去默认的texture路径下寻找，后续可以加载为遍历寻找子文件夹
+        auto srcPath = std::filesystem::path(kResPath + "/texture/" + fileName);
+        Texture texture = createTexture2D(srcPath.string());
+        m_textureCache[fileName] = texture;
+        LOG_DEBUG_CORE("Texture {0} created", fileName);
         return texture;
     }
 
-    std::vector<Mesh> RenderResource::createModel(const std::string &objPath)
+    // 迟早把这个Model的加载放到其他地方orz
+    std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> RenderResource::createModel(const std::string &objPath)
     {
         auto modelFullPath = std::filesystem::path(kResPath + objPath);
         LOG_DEBUG_CORE("Loading model from {0} ...", modelFullPath.string());
         // 加载器仅加载顶点数据，vao等渲染资源由RenderResource管理
-        auto meshes = AssimpModelLoader::loadModel(modelFullPath.string());
+        auto [meshes, materials] = AssimpModelLoader::loadModel(modelFullPath.string());
         for(auto& mesh : meshes)
         {
-            // 创建VAO和EBO
-            VertexFormat vertexFormat = VertexFormat::Builder::buildDefault();
-            mesh.vao = createVertexArray(vertexFormat.getAttributes());
-            mesh.vertexBuffer = createVertexBuffer(mesh);
-            mesh.idxBuffer = createIndexBuffer(mesh);
+            createMesh(mesh);
         }
 
-        // FIXME：后续会把Mesh放到RenderResource中管理
-        return std::move(meshes);
+        // 后续会把Mesh放到RenderResource中管理
+        return std::make_tuple(std::move(meshes), std::move(materials));
     }
 
     // 传入Vertex数据，初始化Mesh的VAO和EBO
@@ -94,7 +97,7 @@ namespace RMEngine
     }
 
     // 创建顶点缓冲区
-    std::shared_ptr<VertexBuffer> RenderResource::createVertexBuffer(const Mesh &mesh)
+    Ptr<VertexBuffer> RenderResource::createVertexBuffer(const Mesh &mesh)
     {
         auto vertexBuffer = createBuffer(mesh.vertices.size() * sizeof(Vertex), mesh.vertices.data());
 
@@ -103,7 +106,7 @@ namespace RMEngine
         return std::make_shared<VertexBuffer>(std::move(vertexBuffer), sizeof(Vertex));
     }
     // 创建索引缓冲区
-    std::shared_ptr<IndexBuffer> RenderResource::createIndexBuffer(const Mesh &mesh)
+    Ptr<IndexBuffer> RenderResource::createIndexBuffer(const Mesh &mesh)
     {
         auto indexBuffer = createBuffer(mesh.indices.size() * sizeof(uint32_t), mesh.indices.data());
 
@@ -219,7 +222,7 @@ namespace RMEngine
         {
             GLchar infoLog[512];
             glGetShaderInfoLog(shader, 512, nullptr, infoLog);
-            LOG_ERROR_CORE("Shader compile error! with type of {}, msg: \n{}", type, infoLog);
+            LOG_ERROR_CORE("Shader from {0} compile error! msg: \n{1}", srcPath, infoLog);
         }
         else
         {
@@ -232,11 +235,15 @@ namespace RMEngine
     GLuint RenderResource::createShaderProgram(std::initializer_list<GLuint> shaders)
     {
         const auto program = glCreateProgram();
+        if(program == GL_NONE)
+        {
+            RM_ASSERT(false, "Failed to create shader program");
+        }
 
         for (auto shader : shaders)
             if (shader != GL_NONE)
                 glAttachShader(program, shader);
-
+                
         glLinkProgram(program);
 
         GLint status;
