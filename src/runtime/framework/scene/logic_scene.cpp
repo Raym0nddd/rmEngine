@@ -10,47 +10,45 @@
 namespace RMEngine
 {
     LogicScene::LogicScene(const std::string &name)
-        : m_name(name)
+        : m_name(name){}
+
+    void LogicScene::initRootObject()
+    {
+        // 创建根GO，用于存放场景的根节点
+        // 根节点不被map管理，没有Id，没有Transform
+        entt::entity rootEntity = m_registry.create();
+        m_rootObject = std::make_shared<GameObject>(rootEntity, shared_from_this());
+        m_rootObject->addComponent<GameObjectBaseComponent>(INVALID_GOBJECT_ID, "Root", true, true);
+        m_rootObject->addComponent<SceneGraphComponent>(INVALID_GOBJECT_ID, std::vector<ObjectId>{});
+        m_rootObject->setName("Root");
+    }
+
+    void LogicScene::init()
+    {
+        // 初始化场景根节点
+        initRootObject();
+        // 临时测试场景
+        testSceneInit();
+
+        LOG_DEBUG_CORE("LogicScene {0} init success!", m_name);
+    }
+
+    void LogicScene::tick(float deltaTime)
     {
     }
+
+    void LogicScene::clear(){}
 
     void LogicScene::testSceneInit()
     {
 
         // 测试用，渲染一个obj模型
-        entt::entity obj = m_registry.create();
-        m_registry.emplace<GameObjectBaseComponent>(obj, 0, "nanosuit");
-        m_registry.emplace<TransformComponent>(obj, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f), glm::vec3(0.0f));
-        m_registry.emplace<MeshFilterComponent>(obj,
-                                                "/objects/nanosuit_reflection/nanosuit.obj",
-                                                std::vector<Mesh>());
-        m_registry.emplace<MeshRendererComponent>(obj, std::vector<Ptr<Material>>());
-        GameObject nanoSuit{obj, *this};
+        auto nanoSuit = addModel("nanosuit", "nanosuit_reflection/nanosuit.obj");
 
         // 测试用，渲染一个三角形
-        std::vector<Mesh> triangleVertexData;
-        {
-            Mesh tri;
-            tri.name = "triangle";
-            tri.vertices = {
-                // 每个 Vertex 包含 pos, normal, uv
-                {{0.0f, 0.5f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-                {{0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-                {{-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f}}};
-            tri.indices = {0, 1, 2};
-            RenderResource::getInstance().createMesh(tri);
-            triangleVertexData.push_back(tri);
-        }
-        entt::entity triangle = m_registry.create();
-        m_registry.emplace<GameObjectBaseComponent>(triangle, 1, "triangle");
-        m_registry.emplace<TransformComponent>(triangle, glm::vec3(0.0f), glm::vec3(1.0f), glm::vec3(1.0f));
-        m_registry.emplace<MeshFilterComponent>(
-            triangle,
-            "",
-            triangleVertexData);
-        m_registry.emplace<MeshRendererComponent>(
-            triangle,
-            std::vector<Ptr<Material>>{std::make_shared<Material>()});
+        auto triangle = addGameObject("triangle");
+        triangle->addOrReplaceComponent<MeshFilterComponent>(false, "Triangle", std::vector<Mesh>());
+        triangle->addOrReplaceComponent<MeshRendererComponent>(std::vector<Ptr<Material>>{std::make_shared<Material>()});
 
         // 创建方向光
         // entt::entity dirLight = m_registry.create();
@@ -61,41 +59,97 @@ namespace RMEngine
 
         // 创建多个点光源
         // 点光源1
-        entt::entity pointLight1 = m_registry.create();
-        m_registry.emplace<GameObjectBaseComponent>(pointLight1, 1, "point_light_1");
-        m_registry.emplace<TransformComponent>(pointLight1, glm::vec3(2.0f, 4.0f, -3.0f), glm::vec3(1.0f), glm::vec3(0.0f));
-        m_registry.emplace<PointLightComponent>(pointLight1, glm::vec3(1.0f), glm::vec3(1.0f));
-        GameObject pointLightObj1{pointLight1, *this};
+        auto pointLight1 = addGameObject("point_light_1");
+        pointLight1->setPosition(glm::vec3(2.0f, 4.0f, -3.0f));
+        pointLight1->addOrReplaceComponent<PointLightComponent>(glm::vec3(1.0f), glm::vec3(1.0f));
 
         // 点光源2
-        entt::entity pointLight2 = m_registry.create();
-        m_registry.emplace<GameObjectBaseComponent>(pointLight2, 1, "point_light_2");
-        m_registry.emplace<TransformComponent>(pointLight2, glm::vec3(-2.0f, 3.0f, 1.0f), glm::vec3(1.0f), glm::vec3(0.0f));
-        m_registry.emplace<PointLightComponent>(pointLight2, glm::vec3(1.0f), glm::vec3(1.0f));
-        GameObject pointLightObj2{pointLight2, *this};
+        auto pointLight2 = addGameObject("point_light_2");
+        pointLight2->setPosition(glm::vec3(-2.0f, 3.0f, 1.0f));
+        pointLight2->addOrReplaceComponent<PointLightComponent>(glm::vec3(1.0f), glm::vec3(1.0f));
 
         // 点光源3
-        entt::entity pointLight3 = m_registry.create();
-        m_registry.emplace<GameObjectBaseComponent>(pointLight3, 1, "point_light_3");
-        m_registry.emplace<TransformComponent>(pointLight3, glm::vec3(0.0f, 2.0f, 4.0f), glm::vec3(1.0f), glm::vec3(0.0f));
-        m_registry.emplace<PointLightComponent>(pointLight3, glm::vec3(1.0f), glm::vec3(1.0f));
-        GameObject pointLightObj3{pointLight3, *this};
-
-
+        auto pointLight3 = addGameObject("point_light_3");
+        pointLight3->setPosition(glm::vec3(0.0f, 2.0f, 4.0f));
+        pointLight3->addOrReplaceComponent<PointLightComponent>(glm::vec3(1.0f), glm::vec3(1.0f));
     }
 
-    void LogicScene::init()
+    Ptr<GameObject> LogicScene::getRootObject()
     {
-        // 临时测试场景
-        testSceneInit();
-        LOG_DEBUG_CORE("LogicScene {0} init success!", m_name);
+        return m_rootObject;
+    }
+    void LogicScene::setSelectedObject(Ptr<GameObject> object)
+    {
+        if (object == nullptr)
+            return;
+
+        // 目前仅支持选中一个GO
+        if(m_selectedObject != nullptr)
+            m_selectedObject->setSelected(false);
+
+        m_selectedObject = object;
+        m_selectedObject->setSelected(true);
+        LOG_DEBUG_CORE("Select GameObject {0}", m_selectedObject->getName());
+    }
+    Ptr<GameObject> LogicScene::getSelectedObject()
+    {
+        return m_selectedObject;
+    }
+    Ptr<GameObject> LogicScene::addGameObject(std::string name = "Untitled GameObject")
+    {
+        entt::entity entityHandle = m_registry.create();
+        Ptr<GameObject> object = std::make_shared<GameObject>(entityHandle, shared_from_this());
+        ObjectId id = ObjectIDAllocator::alloc();
+        object->addComponent<GameObjectBaseComponent>(
+            id, 
+            name, 
+            true, 
+            true);
+        object->addComponent<TransformComponent>(
+            glm::vec3(0.0f), 
+            glm::vec3(1.0f), 
+            glm::vec3(0.0f));
+        object->addComponent<SceneGraphComponent>(
+            INVALID_GOBJECT_ID, 
+            std::vector<ObjectId>{});
+
+        m_gameObjects[id] = object;
+
+        object->setParent(m_rootObject->getId());
+        m_rootObject->addChild(object);
+
+        return object;
+    }
+    void LogicScene::removeGameObject(ObjectId id)
+    {
+        auto go = m_gameObjects.extract(id);
+        if (go.empty())
+        {
+            LOG_ERROR_CORE("GameObject {0} 不存在！", id);
+            return;
+        }
     }
 
-    void LogicScene::tick(float deltaTime)
+    Ptr<GameObject> LogicScene::getGameObjectById(ObjectId id) const
     {
+        auto it = m_gameObjects.find(id);
+        if (it != m_gameObjects.end())
+            return it->second;
+        return nullptr;
+    }
+    std::unordered_map<ObjectId, Ptr<GameObject>>& LogicScene::getGameObjects()
+    {
+        return m_gameObjects;
     }
 
-    void LogicScene::clear()
+    Ptr<GameObject> LogicScene::addModel(const std::string &name, const std::string &modelPath)
     {
+        auto [meshes, materials] = AssimpModelLoader::loadModel(modelPath);
+        auto go = addGameObject(name);
+        go->addComponent<MeshFilterComponent>(true, modelPath, std::move(meshes));
+        go->addComponent<MeshRendererComponent>(std::move(materials));
+
+        return go;
     }
+
 } // namespace RMEngine

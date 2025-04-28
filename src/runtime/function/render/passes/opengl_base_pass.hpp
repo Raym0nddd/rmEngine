@@ -2,7 +2,7 @@
 
 #include "../opengl_mesh.hpp"
 #include "../opengl_texture.hpp"
-#include "core/base/marco.hpp"
+#include "core/base/macro.hpp"
 
 #include <glm/glm.hpp>
 #include <glad/glad.h>

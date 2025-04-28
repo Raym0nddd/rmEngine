@@ -6,13 +6,27 @@ add_rules("mode.debug", "mode.release")
 set_languages("c++17")
 
 -- 添加远程依赖包
-add_requires("glfw", "glad", "glm", "spdlog", "assimp", "stb", "rttr", "cereal", "entt", "fmt")
-add_requires("imgui v1.91.8-docking", {configs = {glfw = true, opengl3 = true, wchar32 = true}})
+local public_packages = {
+    "glfw",
+    "glad",
+    "glm",
+    "spdlog",
+    "stb",
+    "assimp",
+    "rttr",
+    "cereal",
+    "entt",
+    "fmt"
+}
+for _, pkg in ipairs(public_packages) do
+    add_requires(pkg, {public = true})
+end
 
 target("rmEngine")
     set_default(true)
 -- FIXME: 暂时先编译为可执行文件，后续会改为静态库给到Editor
-    set_kind("binary")
+    -- set_kind("binary")
+    set_kind("static")
 
     add_includedirs("$(projectdir)/src/runtime", {public = true})
 
@@ -20,8 +34,16 @@ target("rmEngine")
 
     add_files("**.cpp")
     
-    add_packages("glfw", "glad", "glm", "spdlog", "stb", "assimp", "entt", "fmt", "cereal")
-    add_packages("imgui", { public = true })
+    add_packages(
+        "glfw", 
+        "glad", 
+        "glm", 
+        "spdlog", 
+        "stb", 
+        "assimp", 
+        "entt", 
+        "fmt", 
+        "cereal")
 
 --
 -- If you want to known more usage about xmake, please see https://xmake.io

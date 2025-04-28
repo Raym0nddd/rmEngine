@@ -22,20 +22,26 @@ namespace RMEngine
         auto scene = SceneManager::getInstance().getCurrentScene();
 
         // Renderable
-        auto view = scene->getRegistry().view<TransformComponent, MeshFilterComponent, MeshRendererComponent>();
+        auto view = scene->getRegistry().view<GameObjectBaseComponent, TransformComponent, MeshFilterComponent, MeshRendererComponent>();
         for (auto entity : view)
         {
+            auto &base = view.get<GameObjectBaseComponent>(entity);
+            if (base.isEnabledSelf == false || base.isEnableHierarchy == false)
+                continue;
             auto &transform = view.get<TransformComponent>(entity);
             auto &meshFilter = view.get<MeshFilterComponent>(entity);
             auto &meshRenderer = view.get<MeshRendererComponent>(entity);
 
-            // 如果Mesh还没有加载，就加载
-            // FIXME:以后改为如果没有Mesh直接跳过！！谁给你在RenderScene加载啊！！
+            // 如果Mesh还没有加载，尝试加载
             if (meshFilter.meshes.empty())
             {
-                auto [meshes, materials] = RenderResource::getInstance().createModel(meshFilter.meshRes);
-                meshFilter.meshes = std::move(meshes);
-                meshRenderer.materials = std::move(materials);
+                LOG_WARN_CORE("GameObject {0} has no mesh! try to load from ""{1}" , base.name, meshFilter.meshRes);
+                meshFilter.loadMesh();
+                if (meshFilter.meshes.empty())
+                {
+                    LOG_ERROR_CORE("GameObject {0} load mesh failed!", base.name);
+                    continue;
+                }
             }
 
             if(meshRenderer.materials.empty())
@@ -49,16 +55,19 @@ namespace RMEngine
             {
                 m_renderables.emplace_back(Renderable{
                     RenderableType::Default,
-                    Transform{transform.position, transform.rotationEuler, transform.scale},
+                    Transform{transform.position, transform.getRotationEuler(), transform.scale},
                     mesh,
                     meshRenderer.materials[mesh.matIndex]});
             }
         }
 
         // 点光源
-        auto pointLightView = scene->getRegistry().view<TransformComponent, PointLightComponent>();
+        auto pointLightView = scene->getRegistry().view<GameObjectBaseComponent, TransformComponent, PointLightComponent>();
         for (auto entity : pointLightView)
         {
+            auto &base = pointLightView.get<GameObjectBaseComponent>(entity);
+            if (base.isEnabledSelf == false || base.isEnableHierarchy == false)
+                continue;
             auto &transform = pointLightView.get<TransformComponent>(entity);
             auto &light = pointLightView.get<PointLightComponent>(entity);
 
@@ -69,9 +78,12 @@ namespace RMEngine
         }
 
         // 方向光
-        auto directionalLightView = scene->getRegistry().view<TransformComponent, DirectionalLightComponent>();
+        auto directionalLightView = scene->getRegistry().view<GameObjectBaseComponent, TransformComponent, DirectionalLightComponent>();
         for (auto entity : directionalLightView)
         {
+            auto &base = directionalLightView.get<GameObjectBaseComponent>(entity);
+            if (base.isEnabledSelf == false || base.isEnableHierarchy == false)
+                continue;
             auto &transform = directionalLightView.get<TransformComponent>(entity);
             auto &light = directionalLightView.get<DirectionalLightComponent>(entity);
 

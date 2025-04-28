@@ -7,8 +7,7 @@
 #include <sstream>
 #include <iostream>
 
-#include "core/base/marco.hpp"
-
+#include "core/base/macro.hpp"
 namespace RMEngine
 {
     class OpenglShaderProgram

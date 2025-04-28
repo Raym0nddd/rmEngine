@@ -10,12 +10,12 @@
 // 支持format类型日志
 #define LOG_HELPER_CORE(LOG_LEVEL, ...) \
     RMEngine::LogSystem::getInstance().log_core( \
-    RMEngine::LogSystem::LogLevel::LOG_LEVEL, \
+    RMEngine::LogLevel::LOG_LEVEL, \
     "[" + std::string(__FUNCTION__) + "] " + __VA_ARGS__)
 
 #define LOG_HELPER_CLIENT(LOG_LEVEL, ...) \
     RMEngine::LogSystem::getInstance().log_client( \
-    RMEngine::LogSystem::LogLevel::LOG_LEVEL, \
+    RMEngine::LogLevel::LOG_LEVEL, \
     "[" + std::string(__FUNCTION__) + "] " + __VA_ARGS__)
 
 #define LOG_DEBUG_CORE(...) LOG_HELPER_CORE(Debug, __VA_ARGS__)

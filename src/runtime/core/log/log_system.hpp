@@ -1,7 +1,8 @@
 #pragma once
 
 #define SPDLOG_ACTIVE_LEVEL SPDLOG_LEVEL_INFO
-
+#include "log_level.hpp"
+#include "core/event/event_system.hpp"
 #include "core/base/singleton_wrapper.hpp"
 #include "core/base/ptr_macro.hpp"
 
@@ -12,15 +13,6 @@ namespace RMEngine
     class LogSystem final : public Singleton<LogSystem>
     {
     public:
-        enum class LogLevel
-        {
-            Fatal,
-            Error,
-            Warn,
-            Info,
-            Debug
-        };
-
         LogSystem();
         ~LogSystem();
 
@@ -42,6 +34,10 @@ namespace RMEngine
                 m_Core_logger->debug(std::forward<ARGS>(args)...);
                 break;
             }
+
+            // 触发日志事件
+            LogEvent event(level, fmt::format(std::forward<ARGS>(args)...), true);
+            EventSystem::getInstance().invoke(event);
         }
 
         template <typename... ARGS>
@@ -62,6 +58,10 @@ namespace RMEngine
                 m_Client_logger->debug(std::forward<ARGS>(args)...);
                 break;
             }
+
+            // 触发日志事件
+            LogEvent event(level, fmt::format(std::forward<ARGS>(args)...), false);
+            EventSystem::getInstance().invoke(event);
         }
 
     private:

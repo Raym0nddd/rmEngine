@@ -4,7 +4,7 @@
 #include <array>
 #include <functional>
 
-#include "core/base/marco.hpp"
+#include "core/base/macro.hpp"
 #include "core/base/singleton_wrapper.hpp"
 
 namespace RMEngine
@@ -12,8 +12,8 @@ namespace RMEngine
     // 创建Window System的句柄
     struct WindowSystemInitInfo
     {
-        int width = 800;
-        int height = 800;
+        uint32_t width = 800;
+        uint32_t height = 800;
         const char *title = "RM Engine";
         bool is_fullscreen = false;
     };
@@ -29,6 +29,7 @@ namespace RMEngine
         bool shouldClose() const;
         void swapBuffers();
         void setTitle(const char *title);
+        double getTime();
         GLFWwindow *getWindow() const;
         std::array<int, 2> getWindowSize() const;
 

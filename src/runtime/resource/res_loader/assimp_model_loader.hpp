@@ -3,7 +3,9 @@
 #include "function/render/opengl_mesh.hpp"
 #include "function/render/render_material.hpp"
 #include "function/render/blinn_phong_material.hpp"
-#include "core/base/marco.hpp"
+#include "core/base/macro.hpp"
+#include "resource/asset_manager.hpp"
+#include "function/render/render_resource.hpp"
 
 #include <assimp/Importer.hpp>  // 导入器
 #include <assimp/scene.h>       // 场景
@@ -18,7 +20,42 @@ namespace RMEngine
     {
     public:
         // 从文件中加载模型
-        std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> static loadModel(const std::string &path)
+        std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> static loadModel(const std::string &objPath)
+        {
+            auto modelPath = AssetManager::getInstance().getAssetPath(AssetType::Mesh, objPath);
+
+            LOG_DEBUG_CORE("Loading model from {0} ...", modelPath);
+            // 加载vao、ebo等
+            auto [meshes, materials] = AssimpModelLoader::loadModelInternal(modelPath);
+            for (auto &mesh : meshes)
+            {
+                RenderResource::getInstance().createMesh(mesh);
+            }
+
+            return std::make_tuple(std::move(meshes), std::move(materials));
+        }
+
+        std::vector<Mesh> static loadModelMesh(const std::string &objPath)
+        {
+            Assimp::Importer importer;
+            auto modelPath = AssetManager::getInstance().getAssetPath(AssetType::Mesh, objPath);
+            const aiScene *scene = importer.ReadFile(modelPath, aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_GenNormals | aiProcess_CalcTangentSpace);
+            if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
+            {
+                LOG_ERROR_CORE("Failed to load the .obj model: {0}, error message: {1}", objPath, importer.GetErrorString());
+                return std::vector<Mesh>();
+            }
+
+            std::vector<Mesh> meshes = processNode(scene, scene->mRootNode);
+            for (auto &mesh : meshes)
+            {
+                RenderResource::getInstance().createMesh(mesh);
+            }
+
+            return std::move(meshes);
+        }
+
+        std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> static loadModelInternal(const std::string &path)
         {
             Assimp::Importer importer;
             // 从文件中读取模型

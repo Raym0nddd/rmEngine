@@ -1,8 +1,10 @@
+#include "log_system.hpp"
+#include "core/event/event_system.hpp"
+
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 #include <spdlog/sinks/basic_file_sink.h>
 
-#include "log_system.hpp"
 
 namespace RMEngine
 {
@@ -16,7 +18,6 @@ namespace RMEngine
         file_sink->set_pattern("[%n]%^[%l]%$[%T]%v%");
         file_sink->set_level(spdlog::level::trace);
 
-        // TODO：目前只有控制台和文件输出，后续添加Editor控制台的输出
         spdlog::sinks_init_list sink_list = {console_sink, file_sink};
 
         m_Core_logger = std::make_shared<spdlog::logger>("RMEngine", sink_list);

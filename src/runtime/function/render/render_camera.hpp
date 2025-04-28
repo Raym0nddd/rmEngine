@@ -1,11 +1,11 @@
 #pragma once
+#include "core/base/macro.hpp"
+#include "function/debug/debug_system.hpp"
 
 #include <glm/glm.hpp>
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <array>
-
-#include "core/base/marco.hpp"
 
 namespace RMEngine
 {
@@ -26,8 +26,7 @@ namespace RMEngine
         enum class CameraMode
         {
             Play,
-            EditorIdle,
-            EditorFocus
+            Editor,
         };
 
         Camera(
@@ -41,7 +40,7 @@ namespace RMEngine
             m_pitch = pitch;
             m_yaw = yaw;
             updateByYawPitch();
-            m_current_mode = CameraMode::EditorIdle; // 默认Editor模式
+            m_current_mode = CameraMode::Editor; // 默认Editor模式
         }
 
         ~Camera() = default;
@@ -84,7 +83,7 @@ namespace RMEngine
         glm::mat4 getViewMatrix()
         {
             // LOG_DEBUG_CORE("Camera at {0}, {1}, {2} look forward {3}, {4}, {5}, right {6}, {7}, {8}",
-                        //    m_position.x, m_position.y, m_position.z, m_forward.x, m_forward.y, m_forward.z, m_right.x, m_right.y, m_right.z);
+            //    m_position.x, m_position.y, m_position.z, m_forward.x, m_forward.y, m_forward.z, m_right.x, m_right.y, m_right.z);
 
             auto viewMatrix = glm::mat4(1.f);
             if (m_current_mode != CameraMode::Play)
@@ -121,7 +120,6 @@ namespace RMEngine
 
         void tick(float deltaTime)
         {
-            static unsigned long frame_id = 0;
             // LOG_DEBUG_CORE("Camera Tick: frame_id {0}, camera_pos: {1}, {2}, {3}, yaw: {4}, pitch: {5};\
             //     forward: {6}, {7}, {8}; right: {9}, {10}, {11}; up: {12}, {13}, {14}",
             //                frame_id, m_position.x, m_position.y, m_position.z, m_yaw, m_pitch,
@@ -129,7 +127,9 @@ namespace RMEngine
             //                m_up.x, m_up.y, m_up.z);
 
             // 根据当前state决定移动方向，根据设置的速度进行移动
+            // auto frame_id = DebugTool::frameCount;
             glm::vec3 direction(0.0f);
+
             for (int i = 0; i < MOVEMENT_COUNT; i++)
             {
                 if (m_current_state[i])
@@ -142,23 +142,29 @@ namespace RMEngine
                 adjustMoveSpeed(deltaTime, true);
                 direction = glm::normalize(direction);
                 // 按照当前的方向移动
-                m_position += m_move_speed * (direction.x * m_right + direction.y * m_up + direction.z * m_forward);
+                auto moveDistance = m_move_speed * deltaTime;
+                direction = glm::normalize(direction.x * m_right + direction.y * m_up + direction.z * m_forward);
+                m_position += moveDistance * direction;
 
-                // LOG_DEBUG_CORE("Camera Move: frame_id {0} position {1}, {2}, {3}", frame_id, m_position.x, m_position.y, m_position.z);
+                // LOG_DEBUG_CORE("Camera Move: frame_id: {0}; distance: {1}, direction: ({2}, {3}, {4}); deltaTime: {5}; moveSpeed: {6}, acceleration: {7} ",
+                            //    frame_id++,
+                            //    moveDistance, direction.x, direction.y, direction.z,
+                            //    deltaTime, m_move_speed, m_acceleration);
             }
             else
             {
+                // LOG_DEBUG_CORE("Camera Move: frame_id: {0}; no movement", frame_id++);
                 // 重置速度
                 adjustMoveSpeed(deltaTime, false);
             }
+
+            // 清空状态
+            clearState();
         }
 
 #pragma region 键鼠输入处理
         void setState(CameraMovement state, bool status)
         {
-            if (m_current_mode != CameraMode::EditorFocus)
-                return;
-
             int index = static_cast<int>(state);
             if (index >= MOVEMENT_COUNT)
                 return;
@@ -170,12 +176,12 @@ namespace RMEngine
             {
                 m_current_state[i] = false;
             }
+
+            // 重置加速状态
+            UpdateAcceleration(false);
         }
         void processMouseMovement(float offsetX, float offsetY)
         {
-            if (m_current_mode != CameraMode::EditorFocus)
-                return;
-
             offsetX *= m_mouse_sensity;
             offsetY *= m_mouse_sensity;
 
@@ -196,9 +202,24 @@ namespace RMEngine
             m_fovy += (2 * offsetY);
             if (m_fovy >= MAX_FOV)
                 m_fovy = MAX_FOV;
-            else if (m_fovy <= 0)
-                m_fovy = 0;
+            else if (m_fovy <= MIN_FOV)
+                m_fovy = MIN_FOV;
             // LOG_DEBUG_CORE("Camera Zoom: fovy: {0}, aspect: {1}", m_fovy, m_aspect);
+        }
+
+        // 控制相机加速
+        void UpdateAcceleration(bool isAccelerate)
+        {
+            if (isAccelerate)
+            {
+                m_acceleration = 10.f;
+                m_cur_max_speed = MAX_MOVE_SPEED_SHIFT;
+            }
+            else
+            {
+                m_acceleration = 5.f;
+                m_cur_max_speed = MAX_MOVE_SPEED;
+            }
         }
 #pragma endregion
 
@@ -216,7 +237,8 @@ namespace RMEngine
         static constexpr float MIN_FOV = 10.f;
         static constexpr float MAX_FOV = 89.f;
         static constexpr float MAX_PITCH = 89.0f;
-        static constexpr float MAX_MOVE_SPEED = 0.5f;
+        static constexpr float MAX_MOVE_SPEED = 10.f;
+        static constexpr float MAX_MOVE_SPEED_SHIFT = 20.f;
 
         CameraMode m_current_mode;
         glm::vec3 m_position;
@@ -236,7 +258,9 @@ namespace RMEngine
 
         bool m_current_state[MOVEMENT_COUNT];
         float m_mouse_sensity = 0.1f;
-        float m_move_speed = 0.05f;
+        float m_move_speed = 3.f;
+        float m_acceleration = 5.f;
+        float m_cur_max_speed = MAX_MOVE_SPEED;
 
         // 根据传入的 pitch和 yaw重新计算成员向量属性
         void updateByYawPitch()
@@ -260,17 +284,17 @@ namespace RMEngine
         // 动态调整移动速度
         void adjustMoveSpeed(float deltaTime, bool isMoving)
         {
-            if(!isMoving)
+            if (!isMoving)
             {
-                m_move_speed = 0.005f;
+                m_move_speed = 5.f;
             }
             else
             {
-                m_move_speed += 0.001f * deltaTime;
+                m_move_speed += m_acceleration * deltaTime;
                 // LOG_DEBUG_CORE("Camera is moving! speed from {0} to {1}", m_move_speed - 0.05f * deltaTime, m_move_speed);
 
-                if (m_move_speed > MAX_MOVE_SPEED)
-                    m_move_speed = MAX_MOVE_SPEED;
+                if (m_move_speed > m_cur_max_speed)
+                    m_move_speed = m_cur_max_speed;
             }
         }
     };

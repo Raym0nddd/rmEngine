@@ -1,6 +1,7 @@
 #include "render_resource.hpp"
 #include "resource/res_loader/assimp_model_loader.hpp"
-#include "core/base/marco.hpp"
+#include "resource/asset_manager.hpp"
+#include "core/base/macro.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -15,7 +16,7 @@ namespace RMEngine
 {
     class Material;
 
-    GLuint RenderResource::getShader(const std::string &name, const std::string &vertPath, const std::string &fragPath, const std::string &geomPath = "")
+    GLuint RenderResource::getShader(const std::string &name, const std::string &vertName, const std::string &fragName, const std::string &geomName = "")
     {
         if(m_shaderCache.find(name) != m_shaderCache.end())
         {
@@ -23,14 +24,14 @@ namespace RMEngine
             return m_shaderCache[name];
         }
 
-        auto vertFullPath = std::filesystem::path(kResPath + "/shader/glsl/" + vertPath);
-        auto fragFullPath = std::filesystem::path(kResPath + "/shader/glsl/" + fragPath);
-        auto geomFullPath = geomPath.empty() ? "" : std::filesystem::path(kResPath + "/shader/glsl/" + geomPath);
+        auto vertFullPath = AssetManager::getInstance().getAssetPath(AssetType::ShaderProgram, vertName);
+        auto fragFullPath = AssetManager::getInstance().getAssetPath(AssetType::ShaderProgram, fragName);
+        auto geomFullPath = geomName.empty() ? "" : AssetManager::getInstance().getAssetPath(AssetType::ShaderProgram, geomName);
 
         GLuint shaderProgram = createShaderProgram(
-            vertFullPath.string(),
-            fragFullPath.string(),
-            geomPath.empty() ? "" : geomFullPath.string());
+            vertFullPath,
+            fragFullPath,
+            geomFullPath);
 
         m_shaderCache[name] = shaderProgram;
         LOG_DEBUG_CORE("Shader {0} created", name);
@@ -46,28 +47,12 @@ namespace RMEngine
             return m_textureCache[fileName];
         }
 
-        // 去默认的texture路径下寻找，后续可以加载为遍历寻找子文件夹
-        auto srcPath = std::filesystem::path(kResPath + "/texture/" + fileName);
-        Texture texture = createTexture2D(srcPath.string());
+        // TODO: 去默认的texture路径下寻找，后续可以加载为遍历寻找子文件夹
+        auto texturePath = AssetManager::getInstance().getAssetPath(AssetType::Texture2D, fileName);
+        Texture texture = createTexture2D(texturePath);
         m_textureCache[fileName] = texture;
         LOG_DEBUG_CORE("Texture {0} created", fileName);
         return texture;
-    }
-
-    // 迟早把这个Model的加载放到其他地方orz
-    std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> RenderResource::createModel(const std::string &objPath)
-    {
-        auto modelFullPath = std::filesystem::path(kResPath + objPath);
-        LOG_DEBUG_CORE("Loading model from {0} ...", modelFullPath.string());
-        // 加载器仅加载顶点数据，vao等渲染资源由RenderResource管理
-        auto [meshes, materials] = AssimpModelLoader::loadModel(modelFullPath.string());
-        for(auto& mesh : meshes)
-        {
-            createMesh(mesh);
-        }
-
-        // 后续会把Mesh放到RenderResource中管理
-        return std::make_tuple(std::move(meshes), std::move(materials));
     }
 
     // 传入Vertex数据，初始化Mesh的VAO和EBO
@@ -83,6 +68,16 @@ namespace RMEngine
         }
 
         return mesh;
+    }
+
+    void RenderResource::destroyMesh(Mesh& mesh)
+    {
+        glDeleteVertexArrays(1, &mesh.vao);
+        glDeleteBuffers(1, &mesh.vertexBuffer->m_id);
+        if(mesh.idxBuffer->m_id != 0)
+        {
+            glDeleteBuffers(1, &mesh.idxBuffer->m_id);
+        }
     }
 
     Buffer RenderResource::createBuffer(GLsizeiptr size, const void *data)
@@ -115,7 +110,7 @@ namespace RMEngine
         return std::make_shared<IndexBuffer>(std::move(indexBuffer), IndexType::UInt32);
     }
 
-    // 创建VAO
+    // 创建VAO（后续可以根据VertexAttributes进行复用，改为返回指针即可）
     GLuint RenderResource::createVertexArray(const VertexAttributes &attributes)
     {
         GLuint vao;

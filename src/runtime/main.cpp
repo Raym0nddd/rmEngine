@@ -1,3 +1,5 @@
+// Target: RMEngine 的测试文件
+
 #include "function/render/render_system.hpp"
 #include "function/window/window_system.hpp"
 #include "framework/scene/scene_manager.hpp"
@@ -15,14 +17,14 @@ int main()
     // 初始化WindowSystem
     WindowSystemInitInfo initInfo =
         {
-            SCREEN_WIDTH,                  // width
+            SCREEN_WIDTH,                   // width
             SCREEN_HEIGHT,                  // height
-            "Test Window System", // window title
-            false                 // fullscreen
+            "Test Window System",           // window title
+            false                           // fullscreen
         };
     WindowSystem::getInstance().init(initInfo);
     // 初始化RenderSystem
-    RenderSystem::getInstance().init();
+    RenderSystem::getInstance().init(SCREEN_WIDTH, SCREEN_HEIGHT);
     // 初始化SceneManager
     SceneManager::getInstance().init();
 
@@ -34,6 +36,8 @@ int main()
     // 渲染循环
     while (!(windowSystem.shouldClose()))
     {
+        windowSystem.pollEvents();
+        
         float currentFrame = glfwGetTime();
         deltaTime = currentFrame - lastTime;
         lastTime = currentFrame;
@@ -46,7 +50,7 @@ int main()
         if (elapsedTime >= 1.0f)
         {
             float fps = frameCount / elapsedTime;
-            std::string title = "Test Render Pipeline - FPS: " + std::to_string(fps);
+            std::string title = "RMEngine Demo - FPS: " + std::to_string(fps);
             windowSystem.setTitle(title.c_str());
             frameCount = 0;
             elapsedTime = 0.0f;
@@ -56,7 +60,6 @@ int main()
         SceneManager::getInstance().tick(deltaTime);
 
         windowSystem.swapBuffers();
-        windowSystem.pollEvents();
     }
 
 

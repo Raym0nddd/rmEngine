@@ -1,4 +1,5 @@
 #include "window_system.hpp"
+#include "function/debug/debug_system.hpp"
 
 namespace RMEngine
 {
@@ -74,6 +75,11 @@ namespace RMEngine
         return m_window;
     }
 
+    double WindowSystem::getTime()
+    {
+        return glfwGetTime();
+    }
+
     std::array<int, 2> WindowSystem::getWindowSize() const
     {
         return std::array<int, 2>({m_width, m_height});
@@ -81,6 +87,7 @@ namespace RMEngine
 
     void WindowSystem::setFocusMode(bool value)
     {
+        LOG_DEBUG_CORE("WindowSystem: frame_id: {}; Set Focus Mode: {}", DebugTool::frameCount, value);
         // 设置是否捕获鼠标
         m_is_focus_mode = value;
         glfwSetInputMode(m_window, GLFW_CURSOR, m_is_focus_mode ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);

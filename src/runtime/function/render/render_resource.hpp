@@ -25,9 +25,8 @@ namespace RMEngine
         Texture getTexture2D(const std::string &filaName);
 
         // Mesh
-        // 临时Mesh创建函数，后续会拓展多个CreateMesh的方式
-        std::tuple<std::vector<Mesh>, std::vector<Ptr<Material>>> createModel(const std::string &objPath);
         Mesh& createMesh(Mesh& mesh);
+        void destroyMesh(Mesh& mesh);
 
         // VAO
         GLuint createVertexArray(const VertexAttributes &attributes);
@@ -49,8 +48,6 @@ namespace RMEngine
         Ptr<IndexBuffer> createIndexBuffer(const Mesh &);
 
     private:
-        const std::string kResPath = "../../../../asset";
-
         std::unordered_map<std::string, GLuint> m_shaderCache;   // Shader名称 -> ShaderProgram
         std::unordered_map<std::string, Texture> m_textureCache; // 图片路径 -> Texture结构体（PS:目前一个Texture对象就只存储一张图，不会重复加载）
     };

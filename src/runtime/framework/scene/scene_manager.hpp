@@ -17,6 +17,10 @@ namespace RMEngine
 
         Ptr<LogicScene> getCurrentScene();
         Ptr<LogicScene> getScene(const std::string& name);
+
+        void loadScene(const std::string& name);
+        void saveScene(const std::string& name);
+
     private:
         Ptr<LogicScene> m_currentScene = nullptr;
         std::unordered_map<std::string, Ptr<LogicScene>> m_scenes;
