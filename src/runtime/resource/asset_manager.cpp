@@ -5,12 +5,38 @@
 
 namespace RMEngine
 {
-    void AssetManager::init(){}
-    void AssetManager::clear(){}
+    void AssetManager::init() {}
+    void AssetManager::clear() {}
 
     std::string AssetManager::getAssetRootPath() const
     {
         return ASSET_PATH;
+    }
+
+    std::string AssetManager::getAssetRootPath(AssetType type) const
+    {
+        switch (type)
+        {
+        case AssetType::Texture2D:
+            return TEXTURE_PATH;
+        case AssetType::TextureCubemap:
+            return CUBEMAP_PATH;
+        case AssetType::ShaderProgram:
+            return SHADER_PATH;
+        case AssetType::Mesh:
+            return MODEL_PATH;
+        case AssetType::Font:
+            return FONT_PATH;
+        case AssetType::Icon:
+            return ICON_PATH;
+        case AssetType::Scene:
+            return SCENE_PATH;
+        case AssetType::Script:
+            return SCRIPT_PATH;
+        default:
+            LOG_ERROR_CORE("Unknown Asset Type!");
+            return ASSET_PATH;
+        }
     }
 
     std::string AssetManager::getAssetPath(AssetType type, std::string fileName) const
@@ -35,6 +61,12 @@ namespace RMEngine
             break;
         case AssetType::Icon:
             path = ICON_PATH;
+            break;
+        case AssetType::Scene:
+            path = SCENE_PATH;
+            break;
+        case AssetType::Script:
+            path = SCRIPT_PATH;
             break;
         default:
             LOG_ERROR_CORE("Unknown Asset Type!");

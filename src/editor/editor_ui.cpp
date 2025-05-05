@@ -6,10 +6,13 @@
 #include "panel/hierarchy_panel.hpp"
 #include "panel/inspector_panel.hpp"
 #include "panel/resource_panel.hpp"
+#include "framework/scene/scene_manager.hpp"
+#include "platform/platform_util.hpp"
 
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "ImGuizmo.h"
 #include "glad/glad.h"
 
 namespace RMEngine
@@ -54,6 +57,7 @@ namespace RMEngine
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+        ImGuizmo::BeginFrame();
     }
 
     void EditorUI::tick(float deltaTime)
@@ -74,6 +78,7 @@ namespace RMEngine
         // ImGuiTest();
     }
 
+    // 测试ImGui的DockSpace和菜单栏（已废弃）
     void EditorUI::ImGuiTest()
     {
         // 测试ImGui
@@ -173,15 +178,37 @@ namespace RMEngine
         // 绘制顶部菜单栏
         if (ImGui::BeginMainMenuBar())
         {
-            if (ImGui::BeginMenu("File"))
+            if (ImGui::BeginMenu("Scene"))
             {
-                ImGui::MenuItem("New", "Ctrl+N");
-                ImGui::MenuItem("Open", "Ctrl+O");
-                ImGui::MenuItem("Save", "Ctrl+S");
+                if(ImGui::MenuItem("New", "Ctrl+N"))
+                {
+
+                }
+                if(ImGui::MenuItem("Open", "Ctrl+O"))
+                {
+                    const char sceneFilter[] = "Scene File\0*.scene\0";
+                    auto filePath = RMEngine::openFileDialog(sceneFilter);
+                    if(!filePath.empty())
+                    {
+                        LOG_INFO_CORE("Select Open File Path: {0}", filePath.string());
+                        SceneManager::getInstance().loadScene(filePath);
+                    }
+                }
+                if(ImGui::MenuItem("Save", "Ctrl+S"))
+                {
+                    const char sceneFilter[] = "SceneFIle\0*.scene\0";
+                    auto filePath = RMEngine::saveFileDialog(sceneFilter);
+                    if(!filePath.empty())
+                    {
+                        LOG_INFO_CORE("Select Save File Path: {0}", filePath.string());
+                        SceneManager::getInstance().saveScene(filePath);
+                    }
+                }
                 ImGui::EndMenu();
             }
             if (ImGui::BeginMenu("Edit"))
             {
+                // 后续需要可以使用命令模式做一个
                 ImGui::MenuItem("Undo", "Ctrl+Z");
                 ImGui::MenuItem("Redo", "Ctrl+Y");
                 ImGui::EndMenu();

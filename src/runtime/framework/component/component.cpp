@@ -7,7 +7,7 @@ namespace RMEngine
     MeshFilterComponent::MeshFilterComponent(bool fromFile, std::string meshRes, std::vector<Mesh> meshes)
         : fromFile(fromFile), meshRes(meshRes), meshes(std::move(meshes))
     {
-        // 如果是从文件中加载模型，则加载模型
+        // 如传入Mesh资源地址，则尝试加载
         if (this->meshes.empty() && !meshRes.empty())
         {
             loadMesh();

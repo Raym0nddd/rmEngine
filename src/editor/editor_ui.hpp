@@ -38,15 +38,13 @@ namespace RMEngine
 
         void ImGuiTest();
 
-        // TODO: 逐步补全
         std::vector<PanelType> m_panelOrder = {
             PanelType::Scene,
             PanelType::Console,
             PanelType::Hierarchy,
             PanelType::Inspector,
             PanelType::Resources
-
         };
-        std::unordered_map<PanelType, UPtr<PanelBase>> m_panels;
+        std::unordered_map<PanelType, uPtr<PanelBase>> m_panels;
     };
 } // namespace RMEngine

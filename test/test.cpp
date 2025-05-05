@@ -1,8 +1,10 @@
 #include <iostream>
 
-int opengl_test();
+void mono_test_main();
 
 int main()
 {
-    return opengl_test();
+    mono_test_main();
+
+    return 0;
 }

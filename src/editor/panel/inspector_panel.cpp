@@ -48,7 +48,14 @@ namespace RMEngine
             ImGui::DragFloat3("Scale", &transform.scale[0], 0.1);
         };
 
+        compDrawers[entt::type_id<ScriptComponent>().hash()] = [](Ptr<GameObject> obj)
+        {
+            ImGui::Text("Script Component");
+            auto& scriptComp = obj->getComponent<ScriptComponent>();
+            ImGui::Text("Class Name: %s", scriptComp.className.c_str());
+        };
         // TODO：补充其它的component绘制
+
     }
 
     void InspectorPanel::tick(float deltaTime)
@@ -66,7 +73,7 @@ namespace RMEngine
         }
 
         // 绘制各个组件
-        auto components = curSelectedObject->getComponents();
+        auto& components = curSelectedObject->getComponents();
         for (const auto &componentType : components)
         {
             auto it = compDrawers.find(componentType.hash());

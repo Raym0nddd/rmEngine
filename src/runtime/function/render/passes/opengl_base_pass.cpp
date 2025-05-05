@@ -1,10 +1,23 @@
 #include "opengl_base_pass.hpp"
 #include "../render_scene.hpp"
+#include "function/debug/debug_system.hpp"
 
 #include <glad/glad.h>
 
 namespace RMEngine
 {
+    BasePass::BasePass(bool debug)
+    {
+        if (debug)
+        {
+            // 开启Opengl调试输出
+            glEnable(GL_DEBUG_OUTPUT);
+            glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+
+            glDebugMessageCallback(DebugTool::openglMessageCallback, nullptr);
+        }
+    }
+
     void BasePass::configSettings()
     {
         // 设置裁剪区域
@@ -21,7 +34,7 @@ namespace RMEngine
         }
 
         // 设置深度测试（否则使用默认的）
-        if(m_depthconfig.has_value())
+        if (m_depthconfig.has_value())
         {
             auto &depthconfig = m_depthconfig.value();
             glEnable(GL_DEPTH_TEST);
@@ -31,18 +44,18 @@ namespace RMEngine
         }
 
         // 设置模板测试
-        if(m_stencilconfig.has_value())
+        if (m_stencilconfig.has_value())
         {
             // TODO: 暂时不实现
         }
 
         // 设置光栅化其它设置
-        if(m_rasterizerconfig.has_value())
+        if (m_rasterizerconfig.has_value())
         {
             auto &rasterizerconfig = m_rasterizerconfig.value();
             glPolygonMode(GL_FRONT_AND_BACK, static_cast<GLenum>(rasterizerconfig.polygonMode));
             glCullFace(static_cast<GLenum>(rasterizerconfig.cullMode));
-            if(rasterizerconfig.polygonOffset.has_value())
+            if (rasterizerconfig.polygonOffset.has_value())
             {
                 auto &polygonOffset = rasterizerconfig.polygonOffset.value();
                 glEnable(GL_POLYGON_OFFSET_FILL);
@@ -53,7 +66,7 @@ namespace RMEngine
             {
                 glDisable(GL_POLYGON_OFFSET_FILL);
             }
-            if(rasterizerconfig.useDepthClamp)
+            if (rasterizerconfig.useDepthClamp)
             {
                 glEnable(GL_DEPTH_CLAMP);
                 LOG_DEBUG_CORE("Depth Clamp enabled");
@@ -62,7 +75,7 @@ namespace RMEngine
             {
                 glDisable(GL_DEPTH_CLAMP);
             }
-            if(rasterizerconfig.useScissorTest)
+            if (rasterizerconfig.useScissorTest)
             {
                 glEnable(GL_SCISSOR_TEST);
                 LOG_DEBUG_CORE("Scissor Test enabled");
@@ -71,7 +84,7 @@ namespace RMEngine
             {
                 glDisable(GL_SCISSOR_TEST);
             }
-            if(rasterizerconfig.useMultisample)
+            if (rasterizerconfig.useMultisample)
             {
                 glEnable(GL_MULTISAMPLE);
                 LOG_DEBUG_CORE("Multisample enabled");
@@ -80,7 +93,7 @@ namespace RMEngine
             {
                 glDisable(GL_MULTISAMPLE);
             }
-            if(rasterizerconfig.useAntialiasedLine)
+            if (rasterizerconfig.useAntialiasedLine)
             {
                 glEnable(GL_LINE_SMOOTH);
                 LOG_DEBUG_CORE("Line Smooth enabled");
@@ -102,11 +115,11 @@ namespace RMEngine
         RM_ASSERT(m_programId != GL_NONE, "Shader Program not set!");
         RM_ASSERT(m_vao != GL_NONE, "VAO not set!");
         RM_ASSERT(m_vbo != GL_NONE, "VBO not set!");
-        
+
         glVertexArrayVertexBuffer(m_vao, 0, m_vbo, 0, sizeof(Vertex));
 
         glBindVertexArray(m_vao);
-        if(m_ibo != GL_NONE)
+        if (m_ibo != GL_NONE)
         {
             glVertexArrayElementBuffer(m_vao, m_ibo);
             glDrawElements(GL_TRIANGLES, m_elementCount, GL_UNSIGNED_INT, nullptr);
@@ -118,13 +131,13 @@ namespace RMEngine
         glBindVertexArray(0);
     }
 
-    void BasePass::draw(RenderScene& renderScene)
+    void BasePass::draw(RenderScene &renderScene)
     {
         configSettings();
 
         auto renderables = renderScene.getRenderables();
         // 渲染每一个Renderable
-        for(auto& renderable : renderables)
+        for (auto &renderable : renderables)
         {
             renderable.material->useMaterial(*this);
 
@@ -132,7 +145,7 @@ namespace RMEngine
             setMat4("model", renderable.transform.getModelMatrix());
             // setTransform(glm::mat4(1.0f));
             setMesh(renderable.mesh);
-            
+
             // 执行条件检查并进行绘制
             drawInner();
         }

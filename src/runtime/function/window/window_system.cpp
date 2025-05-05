@@ -70,6 +70,11 @@ namespace RMEngine
         glfwSetWindowTitle(m_window, title);
     }
 
+    HWND WindowSystem::getWindowNativeHandle() const
+    {
+        return glfwGetWin32Window(m_window);
+    }
+
     GLFWwindow *WindowSystem::getWindow() const
     {
         return m_window;

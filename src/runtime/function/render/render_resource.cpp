@@ -18,7 +18,7 @@ namespace RMEngine
 
     GLuint RenderResource::getShader(const std::string &name, const std::string &vertName, const std::string &fragName, const std::string &geomName = "")
     {
-        if(m_shaderCache.find(name) != m_shaderCache.end())
+        if (m_shaderCache.find(name) != m_shaderCache.end())
         {
             // LOG_DEBUG_CORE("Shader {0} cached, get it directly", name);
             return m_shaderCache[name];
@@ -41,7 +41,7 @@ namespace RMEngine
     // 获取纹理（目前只支持2D纹理）
     Texture RenderResource::getTexture2D(const std::string &fileName)
     {
-        if(m_textureCache.find(fileName) != m_textureCache.end())
+        if (m_textureCache.find(fileName) != m_textureCache.end())
         {
             // LOG_DEBUG_CORE("Texture {0} cached, use it directly", name);
             return m_textureCache[fileName];
@@ -56,13 +56,13 @@ namespace RMEngine
     }
 
     // 传入Vertex数据，初始化Mesh的VAO和EBO
-    Mesh& RenderResource::createMesh(Mesh& mesh)
+    Mesh &RenderResource::createMesh(Mesh &mesh)
     {
         // 创建VAO和EBO
         VertexFormat vertexFormat = VertexFormat::Builder::buildDefault();
-        mesh.vao = createVertexArray(vertexFormat.getAttributes()); 
+        mesh.vao = createVertexArray(vertexFormat.getAttributes());
         mesh.vertexBuffer = createVertexBuffer(mesh);
-        if(mesh.indices.size() > 0)
+        if (mesh.indices.size() > 0)
         {
             mesh.idxBuffer = createIndexBuffer(mesh);
         }
@@ -70,13 +70,17 @@ namespace RMEngine
         return mesh;
     }
 
-    void RenderResource::destroyMesh(Mesh& mesh)
+    void RenderResource::destroyMesh(Mesh &mesh)
     {
         glDeleteVertexArrays(1, &mesh.vao);
         glDeleteBuffers(1, &mesh.vertexBuffer->m_id);
-        if(mesh.idxBuffer->m_id != 0)
+        LOG_DEBUG_CORE("Mesh with vao {0} deleted, vertex buffer {1} deleted",
+                       mesh.vao, mesh.vertexBuffer->m_id);
+
+        if (mesh.idxBuffer->m_id != 0)
         {
             glDeleteBuffers(1, &mesh.idxBuffer->m_id);
+            LOG_DEBUG_CORE("Mesh with index buffer {0} deleted", mesh.idxBuffer->m_id);
         }
     }
 
@@ -96,17 +100,17 @@ namespace RMEngine
     {
         auto vertexBuffer = createBuffer(mesh.vertices.size() * sizeof(Vertex), mesh.vertices.data());
 
-        LOG_DEBUG_CORE("VertexBuffer created with {0} vertecies, with size {1}, totally {2}", 
-            mesh.vertices.size(), sizeof(Vertex), mesh.vertices.size() * sizeof(Vertex));
-        return std::make_shared<VertexBuffer>(std::move(vertexBuffer), sizeof(Vertex));
+        LOG_DEBUG_CORE("VertexBuffer created with {0} vertecies, with size {1}, totally {2}",
+                       mesh.vertices.size(), sizeof(Vertex), mesh.vertices.size() * sizeof(Vertex));
+        return std::make_shared<VertexBuffer>(std::move(vertexBuffer), static_cast<GLsizei>(sizeof(Vertex)));
     }
     // 创建索引缓冲区
     Ptr<IndexBuffer> RenderResource::createIndexBuffer(const Mesh &mesh)
     {
         auto indexBuffer = createBuffer(mesh.indices.size() * sizeof(uint32_t), mesh.indices.data());
 
-        LOG_DEBUG_CORE("IndexBuffer created with {0} indices, with size {1}, totally {2}", 
-            mesh.indices.size(), sizeof(uint32_t), mesh.indices.size() * sizeof(uint32_t));
+        LOG_DEBUG_CORE("IndexBuffer created with {0} indices, with size {1}, totally {2}",
+                       mesh.indices.size(), sizeof(uint32_t), mesh.indices.size() * sizeof(uint32_t));
         return std::make_shared<IndexBuffer>(std::move(indexBuffer), IndexType::UInt32);
     }
 
@@ -230,7 +234,7 @@ namespace RMEngine
     GLuint RenderResource::createShaderProgram(std::initializer_list<GLuint> shaders)
     {
         const auto program = glCreateProgram();
-        if(program == GL_NONE)
+        if (program == GL_NONE)
         {
             RM_ASSERT(false, "Failed to create shader program");
         }
@@ -238,7 +242,7 @@ namespace RMEngine
         for (auto shader : shaders)
             if (shader != GL_NONE)
                 glAttachShader(program, shader);
-                
+
         glLinkProgram(program);
 
         GLint status;
@@ -268,8 +272,8 @@ namespace RMEngine
         return program;
     }
     GLuint RenderResource::createShaderProgram(const std::string &vertPath,
-                               const std::string &fragPath,
-                               const std::string &geomPath = "")
+                                               const std::string &fragPath,
+                                               const std::string &geomPath = "")
     {
         GLuint vertShader = createShader(GL_VERTEX_SHADER, vertPath);
         GLuint fragShader = createShader(GL_FRAGMENT_SHADER, fragPath);

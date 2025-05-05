@@ -3,6 +3,7 @@
 #include "function/window/window_system.hpp"
 #include "framework/scene/scene_manager.hpp"
 #include "function/debug/debug_system.hpp"
+#include "function/scripting/script_system.hpp"
 
 namespace RMEngine
 {
@@ -19,6 +20,7 @@ namespace RMEngine
         WindowSystem::getInstance().init(initInfo);
         RenderSystem::getInstance().init(screenWidth, screenHeight);
         SceneManager::getInstance().init();
+        ScriptSystem::getInstance().init();
     }
 
     void Engine::tick(float deltaTime)
@@ -26,5 +28,6 @@ namespace RMEngine
         // 更新各个系统
         SceneManager::getInstance().tick(deltaTime);
         RenderSystem::getInstance().tick(deltaTime);
+        ScriptSystem::getInstance().tick(deltaTime);
     }
 } // namespace RMEngine

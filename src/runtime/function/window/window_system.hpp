@@ -1,11 +1,13 @@
 #pragma once
+#include "core/base/macro.hpp"
+#include "core/base/singleton_wrapper.hpp"
 
 #include <GLFW/glfw3.h>
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
 #include <array>
 #include <functional>
 
-#include "core/base/macro.hpp"
-#include "core/base/singleton_wrapper.hpp"
 
 namespace RMEngine
 {
@@ -30,6 +32,7 @@ namespace RMEngine
         void swapBuffers();
         void setTitle(const char *title);
         double getTime();
+        HWND getWindowNativeHandle() const;
         GLFWwindow *getWindow() const;
         std::array<int, 2> getWindowSize() const;
 

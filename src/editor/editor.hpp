@@ -21,6 +21,7 @@ namespace RMEngine
 
     private:
         std::shared_ptr<Engine> m_engine;
+        // TODO: 改成指针
         EditorUI m_editorUI;
         bool m_isRunning = false;
     };

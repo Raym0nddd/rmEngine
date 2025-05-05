@@ -3,6 +3,7 @@
 #include "core/base/ptr_macro.hpp"
 #include "logic_scene.hpp"
 
+#include <filesystem>
 
 namespace RMEngine
 {
@@ -18,11 +19,17 @@ namespace RMEngine
         Ptr<LogicScene> getCurrentScene();
         Ptr<LogicScene> getScene(const std::string& name);
 
-        void loadScene(const std::string& name);
-        void saveScene(const std::string& name);
+        bool saveScene(const std::filesystem::path&);
+        bool loadScene(const std::filesystem::path&);
+
+        bool isPlayMode() const;
+        void setPlayMode(bool);
 
     private:
         Ptr<LogicScene> m_currentScene = nullptr;
+        // 目前仅支持单场景加载，因此map无用
         std::unordered_map<std::string, Ptr<LogicScene>> m_scenes;
+
+        bool m_isPlayMode = false;
     };
 } // namespace RMEngine

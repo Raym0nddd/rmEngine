@@ -1,5 +1,8 @@
 #include "render_material.hpp"
 
+#include <cereal/cereal.hpp>
+#include <cereal/types/polymorphic.hpp>
+
 namespace RMEngine
 {
     // Blinn-Phong材质
@@ -21,7 +24,7 @@ namespace RMEngine
             diffuseTexture.name = "texture_diffuse";
             diffuseTexture.type = MatProperty::Type::Texture2D;
             diffuseTexture.value = texturePath;
-            
+
             setProperty("texture_diffuse" + std::to_string(m_diffuseTextureCount), diffuseTexture);
             m_diffuseTextureCount++;
 
@@ -72,25 +75,35 @@ namespace RMEngine
             Material::useMaterial(pass);
 
             // 设置纹理标志
-            if(m_diffuseTextureCount > 0)
+            if (m_diffuseTextureCount > 0)
                 pass.setBool(m_useDiffuseFlag, true);
             else
                 pass.setBool(m_useDiffuseFlag, false);
 
-            if(m_normalTextureCount > 0)
+            if (m_normalTextureCount > 0)
                 pass.setBool(m_useNormalFlag, true);
             else
                 pass.setBool(m_useNormalFlag, false);
 
-            if(m_specularTextureCount > 0)
+            if (m_specularTextureCount > 0)
                 pass.setBool(m_useSpecularFlag, true);
             else
                 pass.setBool(m_useSpecularFlag, false);
-            
-            if(m_heightTextureCount > 0)
+
+            if (m_heightTextureCount > 0)
                 pass.setBool(m_useHeightFlag, true);
             else
                 pass.setBool(m_useHeightFlag, false);
+        }
+
+        template <typename Archive>
+        void serialize(Archive &archive)
+        {
+            archive(cereal::base_class<Material>(this),
+                    cereal::make_nvp("diffuseTextureCount", m_diffuseTextureCount),
+                    cereal::make_nvp("specularTextureCount", m_specularTextureCount),
+                    cereal::make_nvp("normalTextureCount", m_normalTextureCount),
+                    cereal::make_nvp("heightTextureCount", m_heightTextureCount));
         }
 
     private:
@@ -100,9 +113,11 @@ namespace RMEngine
         int m_heightTextureCount = 0;
 
         // 着色器中的uniform变量
-        std::string m_useDiffuseFlag = "use_diffuse";
-        std::string m_useNormalFlag = "use_normal";
-        std::string m_useSpecularFlag = "use_specular";
-        std::string m_useHeightFlag = "use_height";
+        inline static std::string m_useDiffuseFlag = "use_diffuse";
+        inline static std::string m_useNormalFlag = "use_normal";
+        inline static std::string m_useSpecularFlag = "use_specular";
+        inline static std::string m_useHeightFlag = "use_height";
     };
 } // namespace RMEngine
+
+CEREAL_REGISTER_TYPE(RMEngine::BlinnPhongMaterial);

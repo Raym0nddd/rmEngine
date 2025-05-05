@@ -11,7 +11,8 @@ namespace RMEngine
     class LightingPass : public BasePass
     {
     public:
-        LightingPass() = default;
+        // FIXME：调试用，后续会改为其他的
+        LightingPass(bool debug = false) : BasePass(debug) {};
         ~LightingPass() = default;
         
         void draw(RenderScene&) override;

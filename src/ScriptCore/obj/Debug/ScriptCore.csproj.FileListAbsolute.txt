@@ -1,0 +1,6 @@
+C:\Users\90457\Favorites\Learning\CG\GAMES104\rmEngine\rmEngine\src\ScriptCore\bin\Debug\ScriptCore.dll
+C:\Users\90457\Favorites\Learning\CG\GAMES104\rmEngine\rmEngine\src\ScriptCore\bin\Debug\ScriptCore.pdb
+C:\Users\90457\Favorites\Learning\CG\GAMES104\rmEngine\rmEngine\src\ScriptCore\obj\Debug\ScriptCore.csproj.AssemblyReference.cache
+C:\Users\90457\Favorites\Learning\CG\GAMES104\rmEngine\rmEngine\src\ScriptCore\obj\Debug\ScriptCore.csproj.CoreCompileInputs.cache
+C:\Users\90457\Favorites\Learning\CG\GAMES104\rmEngine\rmEngine\src\ScriptCore\obj\Debug\ScriptCore.dll
+C:\Users\90457\Favorites\Learning\CG\GAMES104\rmEngine\rmEngine\src\ScriptCore\obj\Debug\ScriptCore.pdb

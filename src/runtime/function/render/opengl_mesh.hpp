@@ -1,4 +1,6 @@
 #pragma once
+#include "opengl_buffer.hpp"
+#include "core/base/macro.hpp"
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
@@ -11,8 +13,6 @@
 #include <memory>
 #include <tuple>
 
-#include "opengl_buffer.hpp"
-#include "core/base/macro.hpp"
 
 namespace RMEngine
 {

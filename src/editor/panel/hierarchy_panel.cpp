@@ -6,17 +6,13 @@
 
 namespace RMEngine
 {
-    void HierarchyPanel::init()
-    {
-        auto &sceneManager = SceneManager::getInstance();
-        m_currentScene = sceneManager.getCurrentScene();
-        // TODO：切场景时需要重新获取
-    }
+    void HierarchyPanel::init(){}
 
     void HierarchyPanel::tick(float deltaTime)
     {
         if (ImGui::Begin("Hierarchy"))
         {
+            m_currentScene = SceneManager::getInstance().getCurrentScene();
             // 筛选栏
             ImGui::SetNextItemWidth(-FLT_MIN);
             ImGui::SetNextItemShortcut(ImGuiMod_Ctrl | ImGuiKey_F, ImGuiInputFlags_Tooltip);

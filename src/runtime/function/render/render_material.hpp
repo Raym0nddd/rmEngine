@@ -16,7 +16,7 @@ namespace RMEngine
 {
     struct MatProperty
     {
-        enum class Type
+        enum class Type : uint8_t
         {
             Int,
             Float,
@@ -24,6 +24,7 @@ namespace RMEngine
             Color,
             Texture2D, // 存取对应Texture的路径
         };
+
         inline static std::unordered_map<Type, std::string> Type2Str{
             {Type::Int, "Int"},
             {Type::Float, "Float"},
@@ -37,27 +38,93 @@ namespace RMEngine
         std::variant<int, float, glm::vec3, glm::vec4, std::string> value;
 
         template <class Archive>
-        void serialize(Archive &archive)
+        void save(Archive &archive) const
         {
             archive(CEREAL_NVP(name),
                     cereal::make_nvp("type", Type2Str.at(type)));
             switch (type)
             {
             case Type::Int:
-                archive(CEREAL_NVP(std::get<int>(value)));
+                archive(cereal::make_nvp("value", std::get<int>(value)));
                 break;
             case Type::Float:
-                archive(CEREAL_NVP(std::get<float>(value)));
+                archive(cereal::make_nvp("value", std::get<float>(value)));
                 break;
             case Type::Vector:
-                archive(CEREAL_NVP(std::get<glm::vec3>(value)));
+                archive(cereal::make_nvp("value", std::get<glm::vec3>(value)));
                 break;
             case Type::Color:
-                archive(CEREAL_NVP(std::get<glm::vec4>(value)));
+                archive(cereal::make_nvp("value", std::get<glm::vec4>(value)));
                 break;
             case Type::Texture2D:
-                archive(CEREAL_NVP(std::get<std::string>(value)));
+                archive(cereal::make_nvp("value", std::get<std::string>(value)));
                 break;
+            }
+        }
+
+        template <class Archive>
+        void load(Archive &archive)
+        {
+            std::string typeStr;
+            archive(CEREAL_NVP(name),
+                    cereal::make_nvp("type", typeStr));
+
+            // 将字符串转回枚举
+            bool typeFound = false;
+            for (const auto &pair : Type2Str)
+            {
+                if (pair.second == typeStr)
+                {
+                    type = pair.first;
+                    typeFound = true;
+                    break;
+                }
+            }
+
+            if (!typeFound)
+            {
+                // 处理错误情况
+                RM_ASSERT(false, "[MatProperty-load] Unknown type string: {0}", typeStr);
+            }
+
+            // 根据类型加载值
+            switch (type)
+            {
+            case Type::Int:
+            {
+                int val;
+                archive(cereal::make_nvp("value", val));
+                value = val;
+            }
+            break;
+            case Type::Float:
+            {
+                float val;
+                archive(cereal::make_nvp("value", val));
+                value = val;
+            }
+            break;
+            case Type::Vector:
+            {
+                glm::vec3 val;
+                archive(cereal::make_nvp("value", val));
+                value = val;
+            }
+            break;
+            case Type::Color:
+            {
+                glm::vec4 val;
+                archive(cereal::make_nvp("value", val));
+                value = val;
+            }
+            break;
+            case Type::Texture2D:
+            {
+                std::string val;
+                archive(cereal::make_nvp("value", val));
+                value = val;
+            }
+            break;
             }
         }
     };
@@ -67,9 +134,9 @@ namespace RMEngine
     class Material
     {
     public:
-        enum class RenderQueue
+        enum class RenderQueue : uint8_t
         {
-            Opaque,
+            Opaque = 0,
             Transparent,
         };
 
@@ -79,7 +146,16 @@ namespace RMEngine
         MatProperty getProperty(const std::string &name) const;
         void setProperty(const std::string &name, const MatProperty &property);
 
-        virtual void useMaterial(BasePass&) const;
+        virtual void useMaterial(BasePass &) const;
+
+        // 序列化和反序列化
+        template <class Archive>
+        void serialize(Archive &archive)
+        {
+            archive(CEREAL_NVP(m_name), CEREAL_NVP(m_properties),
+                CEREAL_NVP(m_vertPath), CEREAL_NVP(m_fragPath),
+                CEREAL_NVP(renderQueue));
+        }
 
     protected:
         std::string m_name = "DefaultMaterial";

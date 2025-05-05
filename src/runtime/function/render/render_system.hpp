@@ -63,12 +63,13 @@ namespace RMEngine
         void setCameraZoom(float yoffset);
         void setCameraAcceleration(bool isAcceleration = true);
 
+        const Camera& getMainCamera() const;
+
     private:
         void setUpOpengl() const;
         void checkOpenglError() const;
         void clearColorAndDepth() const;
 
-        Camera m_editor_camera;
         RenderScene m_render_scene;
         std::unique_ptr<RenderPipeline> m_pipeline;
         SceneFrameBuffer m_framebuffer;

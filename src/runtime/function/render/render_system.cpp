@@ -145,6 +145,11 @@ namespace RMEngine
         return m_framebuffer.getFrameTexture();
     }
 
+    const Camera& RenderSystem::getMainCamera() const
+    {
+        return m_render_scene.getMainCamera();
+    }
+
 #pragma region Camera Control
     void RenderSystem::setCameraMovingState(Camera::CameraMovement state, bool isMoving)
     {

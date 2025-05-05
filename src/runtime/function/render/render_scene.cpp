@@ -33,6 +33,7 @@ namespace RMEngine
             auto &meshRenderer = view.get<MeshRendererComponent>(entity);
 
             // 如果Mesh还没有加载，尝试加载
+            // FIXME: 改为只读一次，失败则不再尝试
             if (meshFilter.meshes.empty())
             {
                 LOG_WARN_CORE("GameObject {0} has no mesh! try to load from ""{1}" , base.name, meshFilter.meshRes);

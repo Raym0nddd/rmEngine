@@ -82,11 +82,11 @@ namespace RMEngine
     {
     public:
         friend class RenderSystem;
-        
+
         // 目前先全部删了，后续有需要再解封
-        BasePass() = default;
+        BasePass(bool debug = false);
         ~BasePass() = default;
-        
+
         BasePass &setMesh(const Mesh &mesh)
         {
             setVAO(mesh.vao);
@@ -98,7 +98,7 @@ namespace RMEngine
 
             return *this;
         }
-        BasePass& setTransform(glm::mat4& model)
+        BasePass &setTransform(glm::mat4 &model)
         {
             setMat4("model", model);
             return *this;

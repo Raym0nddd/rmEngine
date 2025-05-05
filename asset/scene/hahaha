@@ -1,0 +1,533 @@
+{
+    "value0": 6,
+    "value1": 6,
+    "value2": 0,
+    "value3": 1,
+    "value4": 2,
+    "value5": 3,
+    "value6": 4,
+    "value7": 5,
+    "value8": 6,
+    "value9": 0,
+    "value10": {
+        "id": 4294967295,
+        "name": "test",
+        "isEnableHierarchy": true,
+        "isEnabledSelf": true
+    },
+    "value11": 1,
+    "value12": {
+        "id": 0,
+        "name": "nanosuit",
+        "isEnableHierarchy": true,
+        "isEnabledSelf": false
+    },
+    "value13": 2,
+    "value14": {
+        "id": 1,
+        "name": "triangle",
+        "isEnableHierarchy": true,
+        "isEnabledSelf": true
+    },
+    "value15": 3,
+    "value16": {
+        "id": 2,
+        "name": "point_light_1",
+        "isEnableHierarchy": true,
+        "isEnabledSelf": false
+    },
+    "value17": 4,
+    "value18": {
+        "id": 3,
+        "name": "point_light_2",
+        "isEnableHierarchy": true,
+        "isEnabledSelf": true
+    },
+    "value19": 5,
+    "value20": {
+        "id": 4,
+        "name": "point_light_3",
+        "isEnableHierarchy": true,
+        "isEnabledSelf": false
+    },
+    "value21": 5,
+    "value22": 1,
+    "value23": {
+        "position": {
+            "x": 4.599999904632568,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        },
+        "rotationEuler": {
+            "x": 32.79999923706055,
+            "y": -17.100000381469728,
+            "z": 0.0
+        }
+    },
+    "value24": 2,
+    "value25": {
+        "position": {
+            "x": -1.899999976158142,
+            "y": 4.699999809265137,
+            "z": -4.099999904632568
+        },
+        "scale": {
+            "x": 7.400000095367432,
+            "y": 10.899999618530274,
+            "z": 1.0
+        },
+        "rotationEuler": {
+            "x": 3.9000000953674318,
+            "y": 22.200000762939454,
+            "z": 16.5
+        }
+    },
+    "value26": 3,
+    "value27": {
+        "position": {
+            "x": 2.0,
+            "y": 4.0,
+            "z": -3.0
+        },
+        "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        },
+        "rotationEuler": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    },
+    "value28": 4,
+    "value29": {
+        "position": {
+            "x": -2.0,
+            "y": 3.0,
+            "z": 1.0
+        },
+        "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        },
+        "rotationEuler": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    },
+    "value30": 5,
+    "value31": {
+        "position": {
+            "x": 0.0,
+            "y": 2.0,
+            "z": 4.0
+        },
+        "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        },
+        "rotationEuler": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    },
+    "value32": 6,
+    "value33": 0,
+    "value34": {
+        "parent": 4294967295,
+        "children": [
+            0,
+            1,
+            2,
+            3,
+            4
+        ]
+    },
+    "value35": 1,
+    "value36": {
+        "parent": 4294967295,
+        "children": []
+    },
+    "value37": 2,
+    "value38": {
+        "parent": 4294967295,
+        "children": []
+    },
+    "value39": 3,
+    "value40": {
+        "parent": 4294967295,
+        "children": []
+    },
+    "value41": 4,
+    "value42": {
+        "parent": 4294967295,
+        "children": []
+    },
+    "value43": 5,
+    "value44": {
+        "parent": 4294967295,
+        "children": []
+    },
+    "value45": 2,
+    "value46": 1,
+    "value47": {
+        "fromFile": true,
+        "meshRes": "nanosuit_reflection/nanosuit.obj"
+    },
+    "value48": 2,
+    "value49": {
+        "fromFile": false,
+        "meshRes": "Triangle"
+    },
+    "value50": 2,
+    "value51": 1,
+    "value52": {
+        "materials": [
+            {
+                "polymorphic_id": 2147483649,
+                "polymorphic_name": "RMEngine::BlinnPhongMaterial",
+                "ptr_wrapper": {
+                    "id": 2147483649,
+                    "data": {
+                        "value0": {
+                            "m_name": "BlinnPhongMaterial",
+                            "m_properties": [],
+                            "m_vertPath": "blinn_phong.vs",
+                            "m_fragPath": "blinn_phong.fs",
+                            "renderQueue": 0
+                        },
+                        "diffuseTextureCount": 0,
+                        "specularTextureCount": 0,
+                        "normalTextureCount": 0,
+                        "heightTextureCount": 0
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 1,
+                "ptr_wrapper": {
+                    "id": 2147483650,
+                    "data": {
+                        "value0": {
+                            "m_name": "BlinnPhongMaterial",
+                            "m_properties": [
+                                {
+                                    "key": "texture_diffuse0",
+                                    "value": {
+                                        "name": "texture_diffuse",
+                                        "type": "Texture2D",
+                                        "value": "arm_dif.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_specular0",
+                                    "value": {
+                                        "name": "texture_specular",
+                                        "type": "Texture2D",
+                                        "value": "arm_showroom_spec.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_height0",
+                                    "value": {
+                                        "name": "texture_height",
+                                        "type": "Texture2D",
+                                        "value": "arm_showroom_ddn.png"
+                                    }
+                                }
+                            ],
+                            "m_vertPath": "blinn_phong.vs",
+                            "m_fragPath": "blinn_phong.fs",
+                            "renderQueue": 0
+                        },
+                        "diffuseTextureCount": 1,
+                        "specularTextureCount": 1,
+                        "normalTextureCount": 0,
+                        "heightTextureCount": 1
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 1,
+                "ptr_wrapper": {
+                    "id": 2147483651,
+                    "data": {
+                        "value0": {
+                            "m_name": "BlinnPhongMaterial",
+                            "m_properties": [
+                                {
+                                    "key": "texture_diffuse0",
+                                    "value": {
+                                        "name": "texture_diffuse",
+                                        "type": "Texture2D",
+                                        "value": "body_dif.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_specular0",
+                                    "value": {
+                                        "name": "texture_specular",
+                                        "type": "Texture2D",
+                                        "value": "body_showroom_spec.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_height0",
+                                    "value": {
+                                        "name": "texture_height",
+                                        "type": "Texture2D",
+                                        "value": "body_showroom_ddn.png"
+                                    }
+                                }
+                            ],
+                            "m_vertPath": "blinn_phong.vs",
+                            "m_fragPath": "blinn_phong.fs",
+                            "renderQueue": 0
+                        },
+                        "diffuseTextureCount": 1,
+                        "specularTextureCount": 1,
+                        "normalTextureCount": 0,
+                        "heightTextureCount": 1
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 1,
+                "ptr_wrapper": {
+                    "id": 2147483652,
+                    "data": {
+                        "value0": {
+                            "m_name": "BlinnPhongMaterial",
+                            "m_properties": [
+                                {
+                                    "key": "texture_diffuse0",
+                                    "value": {
+                                        "name": "texture_diffuse",
+                                        "type": "Texture2D",
+                                        "value": "glass_dif.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_height0",
+                                    "value": {
+                                        "name": "texture_height",
+                                        "type": "Texture2D",
+                                        "value": "glass_ddn.png"
+                                    }
+                                }
+                            ],
+                            "m_vertPath": "blinn_phong.vs",
+                            "m_fragPath": "blinn_phong.fs",
+                            "renderQueue": 0
+                        },
+                        "diffuseTextureCount": 1,
+                        "specularTextureCount": 0,
+                        "normalTextureCount": 0,
+                        "heightTextureCount": 1
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 1,
+                "ptr_wrapper": {
+                    "id": 2147483653,
+                    "data": {
+                        "value0": {
+                            "m_name": "BlinnPhongMaterial",
+                            "m_properties": [
+                                {
+                                    "key": "texture_diffuse0",
+                                    "value": {
+                                        "name": "texture_diffuse",
+                                        "type": "Texture2D",
+                                        "value": "hand_dif.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_specular0",
+                                    "value": {
+                                        "name": "texture_specular",
+                                        "type": "Texture2D",
+                                        "value": "hand_showroom_spec.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_height0",
+                                    "value": {
+                                        "name": "texture_height",
+                                        "type": "Texture2D",
+                                        "value": "hand_showroom_ddn.png"
+                                    }
+                                }
+                            ],
+                            "m_vertPath": "blinn_phong.vs",
+                            "m_fragPath": "blinn_phong.fs",
+                            "renderQueue": 0
+                        },
+                        "diffuseTextureCount": 1,
+                        "specularTextureCount": 1,
+                        "normalTextureCount": 0,
+                        "heightTextureCount": 1
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 1,
+                "ptr_wrapper": {
+                    "id": 2147483654,
+                    "data": {
+                        "value0": {
+                            "m_name": "BlinnPhongMaterial",
+                            "m_properties": [
+                                {
+                                    "key": "texture_diffuse0",
+                                    "value": {
+                                        "name": "texture_diffuse",
+                                        "type": "Texture2D",
+                                        "value": "helmet_diff.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_specular0",
+                                    "value": {
+                                        "name": "texture_specular",
+                                        "type": "Texture2D",
+                                        "value": "helmet_showroom_spec.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_height0",
+                                    "value": {
+                                        "name": "texture_height",
+                                        "type": "Texture2D",
+                                        "value": "helmet_showroom_ddn.png"
+                                    }
+                                }
+                            ],
+                            "m_vertPath": "blinn_phong.vs",
+                            "m_fragPath": "blinn_phong.fs",
+                            "renderQueue": 0
+                        },
+                        "diffuseTextureCount": 1,
+                        "specularTextureCount": 1,
+                        "normalTextureCount": 0,
+                        "heightTextureCount": 1
+                    }
+                }
+            },
+            {
+                "polymorphic_id": 1,
+                "ptr_wrapper": {
+                    "id": 2147483655,
+                    "data": {
+                        "value0": {
+                            "m_name": "BlinnPhongMaterial",
+                            "m_properties": [
+                                {
+                                    "key": "texture_diffuse0",
+                                    "value": {
+                                        "name": "texture_diffuse",
+                                        "type": "Texture2D",
+                                        "value": "leg_dif.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_specular0",
+                                    "value": {
+                                        "name": "texture_specular",
+                                        "type": "Texture2D",
+                                        "value": "leg_showroom_spec.png"
+                                    }
+                                },
+                                {
+                                    "key": "texture_height0",
+                                    "value": {
+                                        "name": "texture_height",
+                                        "type": "Texture2D",
+                                        "value": "leg_showroom_ddn.png"
+                                    }
+                                }
+                            ],
+                            "m_vertPath": "blinn_phong.vs",
+                            "m_fragPath": "blinn_phong.fs",
+                            "renderQueue": 0
+                        },
+                        "diffuseTextureCount": 1,
+                        "specularTextureCount": 1,
+                        "normalTextureCount": 0,
+                        "heightTextureCount": 1
+                    }
+                }
+            }
+        ]
+    },
+    "value53": 2,
+    "value54": {
+        "materials": [
+            {
+                "polymorphic_id": 1073741824,
+                "ptr_wrapper": {
+                    "id": 2147483656,
+                    "data": {
+                        "m_name": "DefaultMaterial",
+                        "m_properties": [],
+                        "m_vertPath": "default.vs",
+                        "m_fragPath": "default.fs",
+                        "renderQueue": 0
+                    }
+                }
+            }
+        ]
+    },
+    "value55": 0,
+    "value56": 3,
+    "value57": 3,
+    "value58": {
+        "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        },
+        "intensity": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        }
+    },
+    "value59": 4,
+    "value60": {
+        "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        },
+        "intensity": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        }
+    },
+    "value61": 5,
+    "value62": {
+        "color": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        },
+        "intensity": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+        }
+    }
+}

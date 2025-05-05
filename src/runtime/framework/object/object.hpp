@@ -78,6 +78,10 @@ namespace RMEngine
         T &addOrReplaceComponent(Args &&...args)
         {
             T &component = m_logicScene->m_registry.emplace_or_replace<T>(m_enttHandler, std::forward<Args>(args)...);
+            if (std::find(m_components.begin(), m_components.end(), entt::type_id<T>()) == m_components.end())
+            {
+                m_components.push_back(entt::type_id<T>());
+            }
 
             return component;
         }
@@ -86,6 +90,7 @@ namespace RMEngine
         void removeComponent()
         {
             RM_ASSERT(hasComponent<T>(), "[GameObject] 不能删除GO不存在的组件!");
+            m_components.erase(std::remove(m_components.begin(), m_components.end(), entt::type_id<T>()), m_components.end());
 
             m_logicScene->m_registry.remove<T>(m_enttHandler);
         }
